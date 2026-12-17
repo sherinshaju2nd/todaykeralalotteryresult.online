@@ -3,15 +3,19 @@ import { getAllDrawKeys } from "@/lib/draws";
 import { ALL_LOTTERIES, getLotteryByCode } from "@/lib/lotteries";
 import { getUpcomingDraws } from "@/lib/schedule";
 import { absoluteUrl, lotteryPath } from "@/lib/site";
-import { FIRST_MONTH, getISTDate, listMonths } from "@/lib/time";
+import { FIRST_MONTH, getISTDate, isBeyondIndexWindow, listMonths } from "@/lib/time";
 
 export const revalidate = 3600;
 
-const STATIC_PATHS = ["/results", "/check-ticket", "/schedule", "/lotteries", "/about", "/contact", "/privacy-policy", "/terms", "/disclaimer"];
+const STATIC_PATHS = ["/yesterday", "/bumper", "/results", "/check-ticket", "/schedule", "/lotteries", "/about", "/contact", "/privacy-policy", "/terms", "/disclaimer"];
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const today = getISTDate();
-  const draws = (await getAllDrawKeys()).filter(({ lottery_code }) => Boolean(getLotteryByCode(lottery_code)));
+  // Only draws that are indexable: every bumper, and weekly draws inside the index window.
+  const draws = (await getAllDrawKeys()).filter(({ lottery_code, draw_date }) => {
+    const lottery = getLotteryByCode(lottery_code);
+    return Boolean(lottery) && (lottery?.isBumper || !isBeyondIndexWindow(draw_date, today));
+  });
   // Today's draw and announced bumpers have a page before any result is published.
   const upcoming = (await getUpcomingDraws(today)).filter(
     ({ lottery, date }) => !draws.some((draw) => draw.lottery_code === lottery.code && draw.draw_date === date),

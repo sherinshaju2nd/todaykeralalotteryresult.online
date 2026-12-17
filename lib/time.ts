@@ -124,3 +124,17 @@ export const drawStartIso = (date: string, startMinutes: number): string =>
 
 /** Epoch milliseconds of a draw's start. */
 export const drawStartTimestamp = (date: string, startMinutes: number): number => Date.parse(drawStartIso(date, startMinutes));
+
+/** "2026-12-16" → "16.12.2026", the way dates are typed in searches. */
+export const formatNumericDate = (date: string): string =>
+  isValidDate(date) ? date.split("-").reverse().join(".") : date;
+
+/**
+ * Weekly result pages older than this stay reachable but are marked noindex and leave the sitemap,
+ * so search engines spend their attention on recent draws. Bumper results are indexed for good:
+ * they are searched long after the draw. (Same rule and number as the main site.)
+ */
+export const INDEX_WINDOW_DAYS = 180;
+
+export const isBeyondIndexWindow = (date: string, today: string): boolean =>
+  (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86_400_000 > INDEX_WINDOW_DAYS;

@@ -3,10 +3,13 @@ import Logo from "./Logo";
 import { site } from "@/lib/site";
 
 export const NAV_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/yesterday", label: "Yesterday" },
   { href: "/results", label: site.nav.results },
   { href: "/check-ticket", label: site.nav.check },
   { href: "/schedule", label: site.nav.schedule },
   { href: "/lotteries", label: site.nav.lotteries },
+  { href: "/bumper", label: "Bumper" },
 ];
 
 const Header = () => (

@@ -251,3 +251,23 @@ export const getScheduledBumpers = async (): Promise<ScheduledBumper[]> => {
 /** The bumper scheduled for a date, if any. On such a day it is drawn instead of the weekly lottery. */
 export const getBumperForDate = async (date: string): Promise<ScheduledBumper | null> =>
   (await getScheduledBumpers()).find((bumper) => bumper.date === date) ?? null;
+
+/** Every draw of one date with full prize lists (normally one; a bumper replaces the weekly draw). */
+export const getDrawsForDate = async (date: string): Promise<Draw[]> =>
+  (
+    await query<DrawRow>(
+      "draws for date",
+      { select: FULL_COLUMNS, draw_date: `eq.${date}`, order: "lottery_code.asc" },
+      liveTtl(),
+    )
+  ).map(mapRow);
+
+/** Every bumper draw on record (no prize lists), newest first. */
+export const getBumperSummaries = async (): Promise<Draw[]> =>
+  (
+    await query<DrawRow>(
+      "bumper draws",
+      { select: SUMMARY_COLUMNS, lottery_code: "in.(XN,SB,VB,MB,TH,PB)", order: "draw_date.desc" },
+      HOURLY,
+    )
+  ).map(mapRow);

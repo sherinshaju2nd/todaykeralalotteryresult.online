@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ResultList from "@/components/ResultList";
 import { getMonthSummaries } from "@/lib/draws";
-import { pageMetadata, site } from "@/lib/site";
+import { fillTemplate, pageMetadata, site } from "@/lib/site";
 import { plural } from "@/lib/text";
 import { formatMonth, isValidMonth } from "@/lib/time";
 
@@ -20,9 +20,10 @@ export const generateMetadata = async ({ params }: MonthPageProps): Promise<Meta
   const { month } = await params;
   if (!isValidMonth(month)) return {};
   return pageMetadata({
-    title: `Kerala lottery results, ${formatMonth(month)}`,
-    description: `Every Kerala lottery draw of ${formatMonth(month)} with its first prize ticket number. Open any draw for the full prize list.`,
+    title: fillTemplate(site.seo.chartTitle, { month: formatMonth(month) }),
+    description: fillTemplate(site.seo.chartDescription, { month: formatMonth(month) }),
     path: `/results/${month}`,
+    absoluteTitle: true,
   });
 };
 
@@ -39,12 +40,15 @@ const MonthPage = async ({ params }: MonthPageProps) => {
         ]}
       />
       <header className="page-head">
-        <h1>Kerala lottery results, {formatMonth(month)}</h1>
+        <h1>{fillTemplate(site.seo.chartTitle, { month: formatMonth(month) }).split(" – ")[0]}</h1>
         <p className="lead">
           {draws.length > 0 ? `${plural(draws.length, "draw")} published this month.` : "Nothing published for this month."}
         </p>
       </header>
-      <ResultList draws={draws} emptyText="There are no results for this month." />
+      <section aria-labelledby="chart-heading">
+        <h2 id="chart-heading">Draws and first prize numbers, {formatMonth(month)}</h2>
+        <ResultList draws={draws} emptyText="There are no results for this month." />
+      </section>
     </div>
   );
 };

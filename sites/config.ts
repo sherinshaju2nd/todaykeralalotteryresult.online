@@ -20,10 +20,12 @@ export interface SiteConfig {
   monogram: string;
   seo: {
     homeTitle: string;
+    /** Opens the daily homepage title: "<phrase> 17.12.2026: Karunya Plus KN-654 Live". */
+    homePhrase: string;
     homeDescription: string;
     titleSuffix: string;
     keywords: string[];
-    /** "{lottery}" and "{date}" are replaced. */
+    /** "{lottery}", "{code}", "{date}" and "{numeric}" (16.12.2026) are replaced. */
     lotteryTitle: string;
     lotteryDescription: string;
     drawTitle: string;
@@ -32,6 +34,15 @@ export interface SiteConfig {
     upcomingTitle: string;
     upcomingDescription: string;
     upcomingLead: string;
+    /** Takes "{date}", "{numeric}" (16.12.2026) and "{weekday}". */
+    yesterdayTitle: string;
+    yesterdayDescription: string;
+    /** Takes "{month}". */
+    chartTitle: string;
+    chartDescription: string;
+    /** Takes "{year}". */
+    bumperTitle: string;
+    bumperDescription: string;
   };
   home: {
     heading: string;
@@ -55,22 +66,35 @@ export const site: SiteConfig = {
   colors: { brand: "#0C4A5B", brandDark: "#07323E", accent: "#E5484D", paper: "#E6F3F5", ink: "#0E2A33" },
   monogram: "3",
   seo: {
-    homeTitle: "Today Kerala Lottery Result – Live from 3 PM",
+    homeTitle: "Today Kerala Lottery Result 3 PM Live – Result Number",
+    homePhrase: "Today Kerala Lottery Result",
     homeDescription:
-      "Today's Kerala lottery result, updated as the 3 PM draw is announced. See which lottery is drawn today, the time left, and yesterday's numbers.",
+      "Today Kerala lottery result, live from 3 PM: result numbers as they are announced, the countdown to today's draw, and yesterday's result.",
     titleSuffix: "Today Kerala Lottery Result",
-    keywords: ["today kerala lottery result", "kerala lottery result today live", "kerala lottery today 3pm result", "kerala lottery result yesterday"],
-    lotteryTitle: "{lottery} Lottery Result Today – Latest Draw",
+    keywords: ["today kerala lottery result","today kerala lottery result 3 pm","today kerala lottery result live","today kerala lottery result number","kerala lottery result today","kerala lottery result yesterday","kerala lottery result chart"],
+    lotteryTitle: "{lottery} Lottery Result Today – Live 3 PM",
     lotteryDescription:
       "{lottery} lottery result today: the latest {lottery} draw, its draw day and time, and the results of recent weeks.",
     drawTitle: "{lottery} {code} – Kerala Lottery Result {date}",
     drawDescription:
-      "Kerala lottery result for {date}: {lottery} {code} winning numbers for all prize tiers, as announced from 3 PM.",
-    upcomingTitle: "{lottery} {code} – Kerala Lottery Result {date}, Live from {time}",
+      "Kerala lottery result {date} ({numeric}): {lottery} {code} winning numbers for all prize tiers, as announced live.",
+    upcomingTitle: "{lottery} {code} – Kerala Lottery Result {date}, {time}",
     upcomingDescription:
       "Kerala lottery result for {date}: {lottery} {code} is drawn at {time}, first prize {jackpot}. Countdown now, live numbers on this page during the draw.",
     upcomingLead:
       "{lottery} {code} is drawn on {weekday}, {date}. The draw starts at {time} and the numbers are added to this page while it runs.",
+    yesterdayTitle:
+      "Kerala Lottery Result Yesterday – {date}",
+    yesterdayDescription:
+      "Kerala lottery result yesterday, {date} ({numeric}): all winning numbers from the {weekday} draw, with earlier days one tap away.",
+    chartTitle:
+      "Kerala Lottery Result Chart {month} – All Draws",
+    chartDescription:
+      "Kerala lottery result chart for {month}: each day's draw and first prize number, newest first.",
+    bumperTitle:
+      "Kerala Bumper Lottery {year} Date – Next Draw and Results",
+    bumperDescription:
+      "Kerala bumper lottery {year}: the next draw date and time, ticket price list and bumper result chart.",
   },
   home: {
     heading: "Today Kerala lottery result",

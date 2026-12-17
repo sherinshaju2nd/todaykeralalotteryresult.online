@@ -11,6 +11,15 @@ export const metadata: Metadata = {
   description: site.seo.homeDescription,
   keywords: site.seo.keywords,
   applicationName: site.name,
+  creator: site.name,
+  publisher: site.name,
+  formatDetection: { telephone: false, address: false, email: false },
+  // Let search results show the full snippet and the large share image.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
   openGraph: { siteName: site.name, type: "website", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,

@@ -10,7 +10,8 @@ import { FullResultLink } from "@/components/home/blocks";
 import { getLatestDrawForLottery, getLotteryHistory } from "@/lib/draws";
 import { getDayDraw, getUpcomingBumpers } from "@/lib/schedule";
 import { ALL_LOTTERIES } from "@/lib/lotteries";
-import { fillTemplate, lotteryFromSegment, lotteryPath, pageMetadata, site } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import { fillTemplate, lotteryFromSegment, lotteryPath, pageMetadata, site, webPageSchema } from "@/lib/site";
 import { DRAW_TIME_LABEL, formatDate, formatDrawTime, formatWeekday, getISTDate } from "@/lib/time";
 
 export const revalidate = 60;
@@ -31,6 +32,7 @@ export const generateMetadata = async ({ params }: LotteryPageProps): Promise<Me
     title: fillTemplate(site.seo.lotteryTitle, values),
     description: fillTemplate(site.seo.lotteryDescription, values),
     path: lotteryPath(lottery.code),
+    absoluteTitle: true,
   });
 };
 
@@ -115,6 +117,14 @@ const LotteryPage = async ({ params }: LotteryPageProps) => {
         <h2 id="history-heading">Earlier {lottery.name} draws</h2>
         <ResultList draws={earlier} emptyText="No earlier draws to show yet." />
       </section>
+      <JsonLd
+        data={webPageSchema({
+          path: lotteryPath(lottery.code),
+          title: fillTemplate(site.seo.lotteryTitle, { lottery: lottery.name }),
+          description: fillTemplate(site.seo.lotteryDescription, { lottery: lottery.name }),
+          date: latest?.draw_date,
+        })}
+      />
     </div>
   );
 };

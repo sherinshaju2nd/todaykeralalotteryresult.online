@@ -91,6 +91,20 @@ const CheckTicketPage = async ({ searchParams }: CheckPageProps) => {
           </p>
         </section>
       )}
+
+      <section className="prose" aria-labelledby="how-heading">
+        <h2 id="how-heading">How the Kerala lottery ticket check works</h2>
+        <p>
+          A Kerala lottery ticket number has a two-letter series and six digits, for example DN 814011. The 1st, 2nd
+          and 3rd prizes and the consolation prize are won only by the exact ticket, so enter the series and all six
+          digits to check them.
+        </p>
+        <p>
+          From the 4th prize down, the result lists four-digit numbers. Any ticket of that lottery ending in those
+          four digits wins, whatever its series. The checker compares your number with every prize tier of the last{" "}
+          {DRAWS_CHECKED} draws and lists each possible prize with its draw date.
+        </p>
+      </section>
     </div>
   );
 };

@@ -23,8 +23,15 @@ export interface HomeData {
   startMinutes: number;
   /** Today's draw once at least one number has been published. */
   todayDraw: Draw | null;
-  /** The draw shown in full: today's if it exists, otherwise the most recent one. */
+  /**
+   * The draw shown at the top: today's once it has numbers. Before today's draw starts it is the
+   * most recent result; once the draw has started it stays empty until today's first number arrives.
+   */
   featured: Draw | null;
+  /** True from the draw's start time until today's first number is published. */
+  awaiting: boolean;
+  /** The most recent earlier result, shown lower on the page while today's draw is awaited. */
+  previous: Draw | null;
   recent: Draw[];
   phase: DrawPhase;
   /** Status set by the admin for today's draw ("live" / "completed"), if any. */
@@ -65,7 +72,11 @@ export const getHomeData = async (): Promise<HomeData> => {
   const visible = previewDate() ? latest.filter(({ draw_date }) => draw_date <= today) : latest;
   const todayDraws = visible.filter((draw) => draw.draw_date === today && hasFirstPrize(draw));
   const todayDraw = todayDraws.find(({ lottery_code }) => lottery_code === todayLottery.code) ?? todayDraws[0] ?? null;
-  const featured = todayDraw ?? visible.find(hasFirstPrize) ?? visible[0] ?? null;
+  const phase = getDrawPhase(new Date(), startMinutes);
+  const latestResult = visible.find(hasFirstPrize) ?? visible[0] ?? null;
+  // After the start time the page is about today's draw: yesterday's result moves down.
+  const awaiting = !todayDraw && !postponed && phase !== "before" && !previewDate();
+  const featured = todayDraw ?? (awaiting ? null : latestResult);
   return {
     today,
     todayLottery,
@@ -73,12 +84,14 @@ export const getHomeData = async (): Promise<HomeData> => {
     startMinutes,
     todayDraw,
     featured,
+    awaiting,
+    previous: awaiting ? latestResult : null,
     recent: recent.filter(
       (draw) =>
         draw.draw_date <= today &&
         (draw.draw_date !== featured?.draw_date || draw.lottery_code !== featured?.lottery_code),
     ),
-    phase: getDrawPhase(new Date(), startMinutes),
+    phase,
     status,
     postponed: todayDraw ? null : postponed,
     nextBumper: nextBumper && nextBumper.date <= addDays(today, HOME_BUMPER_NOTICE_DAYS) ? nextBumper : null,

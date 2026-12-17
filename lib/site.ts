@@ -5,7 +5,11 @@ import { ALL_LOTTERIES, getLotteryByCode, type Lottery } from "./lotteries";
 
 export { site };
 
-export const SITE_URL = (process.env.SITE_URL ?? `https://${site.domain}`).replace(/\/+$/, "");
+/**
+ * Canonical origin. The www host is the one the domain serves (the bare domain redirects to it),
+ * so canonical tags, the sitemap and share URLs all use it.
+ */
+export const SITE_URL = (process.env.SITE_URL ?? `https://www.${site.domain}`).replace(/\/+$/, "");
 
 export const CONTACT_EMAIL = process.env.CONTACT_EMAIL ?? `contact@${site.domain}`;
 
@@ -32,22 +36,34 @@ export const fillTemplate = (template: string, values: Record<string, string>): 
     .replace(/\s{2,}/g, " ")
     .trim();
 
+/** <link rel="alternate"> to the results feed, added to every page. */
+export const FEED_ALTERNATE = { "application/rss+xml": `${SITE_URL}/feed.xml` };
+
 interface PageMetaInput {
   title: string;
   description: string;
   path: string;
   noindex?: boolean;
+  /** Use the title as written, without the " | Site name" suffix (for titles that already name the site). */
+  absoluteTitle?: boolean;
 }
 
 /** The 1200×630 share image (app/opengraph-image.jpg), named explicitly so every page carries it. */
 const SHARE_IMAGE = { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `${site.name} logo` };
 
 /** Metadata for an inner page: canonical URL, Open Graph and Twitter card. */
-export const pageMetadata = ({ title, description, path, noindex = false }: PageMetaInput): Metadata => ({
+export const pageMetadata = ({
   title,
   description,
-  alternates: { canonical: absoluteUrl(path) },
-  robots: noindex ? { index: false, follow: true } : undefined,
+  path,
+  noindex = false,
+  absoluteTitle = false,
+}: PageMetaInput): Metadata => ({
+  title: absoluteTitle ? { absolute: title } : title,
+  description,
+  alternates: { canonical: absoluteUrl(path), types: FEED_ALTERNATE },
+  // Only set when a page must stay out of the index; otherwise the site-wide rule applies.
+  ...(noindex ? { robots: { index: false, follow: true } } : {}),
   openGraph: {
     title,
     description,
@@ -58,4 +74,34 @@ export const pageMetadata = ({ title, description, path, noindex = false }: Page
     images: [SHARE_IMAGE],
   },
   twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
+});
+
+/** WebPage structured data for a result page: what it is, when it is about, and its speakable parts. */
+export const webPageSchema = ({
+  path,
+  title,
+  description,
+  date,
+}: {
+  path: string;
+  title: string;
+  description: string;
+  /** YYYY-MM-DD the page's content is about (the draw date). */
+  date?: string;
+}) => ({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${absoluteUrl(path)}#webpage`,
+      url: absoluteUrl(path),
+      name: title,
+      description,
+      inLanguage: "en-IN",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      primaryImageOfPage: absoluteUrl("/opengraph-image.jpg"),
+      ...(date ? { datePublished: date, dateModified: date } : {}),
+      speakable: { "@type": "SpeakableSpecification", cssSelector: [".first", ".prose p"] },
+    },
+  ],
 });

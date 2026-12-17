@@ -6,7 +6,7 @@ import WeekStrip from "@/components/WeekStrip";
 import type { HomeData } from "@/lib/home";
 import { site } from "@/lib/site";
 import { formatDate } from "@/lib/time";
-import { AboutBlock, DrawLine, HomeFaq, NoResults, TodayStatus } from "./blocks";
+import { AboutBlock, DrawLine, HomeFaq, NoResults, TodayStatus, PreviousResult } from "./blocks";
 
 /** Today site: a seven-day strip on top, today's status, then the result as a running timeline. */
 const TodayHome = ({ data }: { data: HomeData }) => (
@@ -28,7 +28,7 @@ const TodayHome = ({ data }: { data: HomeData }) => (
         <PrizeTiers draw={data.featured} />
       </section>
     ) : (
-      <NoResults />
+      <NoResults data={data} />
     )}
     <section className="panel" aria-labelledby="check-heading">
       <h2 id="check-heading">Check a ticket</h2>
@@ -38,6 +38,7 @@ const TodayHome = ({ data }: { data: HomeData }) => (
       <h2 id="recent-heading">The last few days</h2>
       <ResultList draws={data.recent.slice(0, 7)} />
     </section>
+    <PreviousResult data={data} />
     <AboutBlock />
     <HomeFaq />
   </div>

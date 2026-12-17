@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { DRAW_END_MINUTES, DRAW_START_MINUTES, drawStartTimestamp, getISTDate } from "@/lib/time";
 
 const pad = (value: number): string => String(value).padStart(2, "0");
@@ -10,14 +11,24 @@ const pad = (value: number): string => String(value).padStart(2, "0");
  * draws and 2 PM for bumpers. Shows a live label during the draw and a finished label after it.
  */
 const Countdown = ({ startMinutes = DRAW_START_MINUTES, date }: { startMinutes?: number; date?: string }) => {
+  const router = useRouter();
   const [now, setNow] = useState<number | null>(null);
+  /** Whether the timer was still running on the previous tick, to catch the moment it reaches zero. */
+  const wasRunning = useRef(false);
 
   useEffect(() => {
-    const tick = () => setNow(Date.now());
+    const tick = () => {
+      const current = Date.now();
+      const running = drawStartTimestamp(date ?? getISTDate(new Date(current)), startMinutes) > current;
+      // The draw has just started: re-read the page so it switches to today's draw straight away.
+      if (wasRunning.current && !running) router.refresh();
+      wasRunning.current = running;
+      setNow(current);
+    };
     tick();
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [router, date, startMinutes]);
 
   if (now === null) return <span className="countdown" aria-hidden="true">--:--:--</span>;
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { FirstPrize, PrizeTiers } from "@/components/DrawResult";
+import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
 import LiveRefresh from "@/components/LiveRefresh";
 import StatusBadge, { describePostponed, postponedLabel } from "@/components/StatusBadge";
@@ -21,10 +22,28 @@ import {
 import { looksComplete } from "@/lib/home";
 import type { Lottery } from "@/lib/lotteries";
 import { getPrizeTiers } from "@/lib/prizes";
+import { buildResultFaq } from "@/lib/resultFaq";
 import { getExpectedDrawCode, getScheduledDraw } from "@/lib/schedule";
-import { absoluteUrl, fillTemplate, lotteryFromSegment, lotteryPath, pageMetadata, site } from "@/lib/site";
+import {
+  absoluteUrl,
+  fillTemplate,
+  lotteryFromSegment,
+  lotteryPath,
+  pageMetadata,
+  site,
+  webPageSchema,
+} from "@/lib/site";
 import { plural, titleCase } from "@/lib/text";
-import { drawStartIso, formatDate, formatDrawTime, formatWeekday, getISTDate, isValidDate } from "@/lib/time";
+import {
+  drawStartIso,
+  formatDate,
+  formatDrawTime,
+  formatNumericDate,
+  formatWeekday,
+  getISTDate,
+  isBeyondIndexWindow,
+  isValidDate,
+} from "@/lib/time";
 
 export const revalidate = 20;
 
@@ -48,12 +67,9 @@ export const generateMetadata = async ({ params }: DrawPageProps): Promise<Metad
   const draw = await getDraw(lottery.code, date);
   const path = lotteryPath(lottery.code, date);
   if (draw) {
-    const values = { lottery: lottery.name, code: draw.draw_code, date: formatDate(date) };
-    return pageMetadata({
-      title: fillTemplate(site.seo.drawTitle, values),
-      description: fillTemplate(site.seo.drawDescription, values),
-      path,
-    });
+    // Old weekly draws stay out of the index; bumper results are searched for years and stay in.
+    const noindex = !lottery.isBumper && isBeyondIndexWindow(date, getISTDate());
+    return pageMetadata({ ...resultTitles(lottery, draw), path, absoluteTitle: true, noindex });
   }
   // No result yet: a scheduled draw gets its own indexable "before the draw" page.
   const upcoming = await loadUpcoming(lottery, date);
@@ -63,7 +79,23 @@ export const generateMetadata = async ({ params }: DrawPageProps): Promise<Metad
     title: fillTemplate(site.seo.upcomingTitle, values),
     description: fillTemplate(site.seo.upcomingDescription, values),
     path,
+    absoluteTitle: true,
   });
+};
+
+/** Title and description of a published result, from the site's own wording. */
+const resultTitles = (lottery: Lottery, draw: Draw): { title: string; description: string } => {
+  const values = {
+    lottery: lottery.name,
+    code: draw.draw_code,
+    date: formatDate(draw.draw_date),
+    numeric: formatNumericDate(draw.draw_date),
+  };
+  return {
+    title: fillTemplate(site.seo.drawTitle, values),
+    // The winning ticket in the snippet answers the search before the click.
+    description: `${fillTemplate(site.seo.drawDescription, values)}${hasFirstPrize(draw) ? ` First prize: ${draw.first.ticket}.` : ""}`,
+  };
 };
 
 /** Details of a draw that is scheduled (today, or an announced bumper) but has no result yet. */
@@ -78,7 +110,7 @@ const describeDraw = (draw: Draw, lotteryName: string): string => {
   const total = tiers.reduce((sum, { tickets }) => sum + tickets.length, 0);
   const first = tiers.find(({ key }) => key === "1st");
   const place = titleCase(draw.first.location);
-  const opening = `The ${lotteryName} ${draw.draw_code} draw was held on ${formatWeekday(draw.draw_date)}, ${formatDate(draw.draw_date)}.`;
+  const opening = `The ${lotteryName} ${draw.draw_code} draw was held on ${formatWeekday(draw.draw_date)}, ${formatDate(draw.draw_date)} (${formatNumericDate(draw.draw_date)}).`;
   const firstLine = first
     ? ` The first prize${first.amount ? ` of ${first.amount}` : ""} went to ticket ${first.tickets[0]}${place ? `, sold in ${place}` : ""}.`
     : " The first prize has not been announced yet.";
@@ -146,6 +178,23 @@ const DrawPage = async ({ params }: DrawPageProps) => {
               {hasFirstPrize(draw) ? "" : "; this page updates as more numbers are announced"}.
             </p>
           </section>
+          <Faq heading={`${lottery.name} ${draw.draw_code} questions`} items={buildResultFaq(draw, lottery)} />
+          <JsonLd
+            data={{
+              "@context": "https://schema.org",
+              "@graph": [
+                ...webPageSchema({ ...resultTitles(lottery, draw), path: lotteryPath(lottery.code, date), date })["@graph"],
+                {
+                  "@type": "FAQPage",
+                  mainEntity: buildResultFaq(draw, lottery).map(({ q, a }) => ({
+                    "@type": "Question",
+                    name: q,
+                    acceptedAnswer: { "@type": "Answer", text: a },
+                  })),
+                },
+              ],
+            }}
+          />
         </>
       ) : postponed ? (
         <p className="empty">{describePostponed(postponed, lottery.name)}</p>

@@ -4,20 +4,27 @@ import LiveRefresh from "@/components/LiveRefresh";
 import TodayHome from "@/components/home/TodayHome";
 import { LOGO } from "@/lib/brand";
 import { getHomeData } from "@/lib/home";
-import { SITE_URL, absoluteUrl, site } from "@/lib/site";
+import { getHomeSeo } from "@/lib/homeSeo";
+import { FEED_ALTERNATE, SITE_URL, absoluteUrl, site } from "@/lib/site";
 
 // The page itself is rebuilt often; how often the database is actually read is set in lib/draws.ts.
 export const revalidate = 20;
 
-export const metadata: Metadata = {
-  title: { absolute: site.seo.homeTitle },
-  description: site.seo.homeDescription,
-  alternates: { canonical: SITE_URL },
-  openGraph: { title: site.seo.homeTitle, description: site.seo.homeDescription, url: SITE_URL },
+/** Title and description follow today's draw: date, lottery, draw number and the winning ticket once it is out. */
+export const generateMetadata = async (): Promise<Metadata> => {
+  const { title, description } = await getHomeSeo(await getHomeData());
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: SITE_URL, types: FEED_ALTERNATE },
+    openGraph: { title, description, url: SITE_URL },
+    twitter: { title, description },
+  };
 };
 
 const HomePage = async () => {
   const data = await getHomeData();
+  const { event } = await getHomeSeo(data);
   return (
     <>
       <TodayHome data={data} />
@@ -34,7 +41,14 @@ const HomePage = async () => {
               description: site.tagline,
               inLanguage: "en-IN",
               publisher: { "@id": `${SITE_URL}/#organization` },
+              // Lets a search box in results go straight to the ticket check.
+              potentialAction: {
+                "@type": "SearchAction",
+                target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/check-ticket?n={search_term_string}` },
+                "query-input": "required name=search_term_string",
+              },
             },
+            ...(event ? [event] : []),
             {
               "@type": "Organization",
               "@id": `${SITE_URL}/#organization`,
