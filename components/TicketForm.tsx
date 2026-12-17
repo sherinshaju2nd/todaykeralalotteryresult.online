@@ -1,7 +1,11 @@
-/** Plain GET form: works without JavaScript and lands on /check-ticket with the result. */
-const TicketForm = ({ defaultValue = "", label = "Ticket number" }: { defaultValue?: string; label?: string }) => (
-  <form className="ticket-form" action="/check-ticket" method="get" role="search">
-    <label htmlFor="ticket-number">{label}</label>
+import { getLocale } from "@/lib/i18n/locale";
+import { localizePath } from "@/lib/i18n/paths";
+import { t } from "@/lib/i18n/t";
+
+/** Plain GET form: works without JavaScript and lands on the ticket check page with the result. */
+const TicketForm = ({ defaultValue = "", label }: { defaultValue?: string; label?: string }) => (
+  <form className="ticket-form" action={localizePath(getLocale(), "/check-ticket")} method="get" role="search">
+    <label htmlFor="ticket-number">{label ?? t("Ticket number")}</label>
     <div className="ticket-form-row">
       <input
         id="ticket-number"
@@ -17,10 +21,10 @@ const TicketForm = ({ defaultValue = "", label = "Ticket number" }: { defaultVal
         required
       />
       <button className="btn" type="submit">
-        Check ticket
+        {t("Check ticket")}
       </button>
     </div>
-    <p className="ticket-form-hint">Series and six digits, or just the last four digits.</p>
+    <p className="ticket-form-hint">{t("Series and six digits, or just the last four digits.")}</p>
   </form>
 );
 

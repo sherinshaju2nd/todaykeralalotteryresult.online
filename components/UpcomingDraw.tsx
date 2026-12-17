@@ -1,13 +1,15 @@
-import Link from "next/link";
 import Countdown from "./Countdown";
 import Faq from "./Faq";
+import Link from "./Link";
 import ResultList from "./ResultList";
 import { hasFirstPrize, type Draw } from "@/lib/draws";
+import { formatDate, formatWeekday } from "@/lib/i18n/format";
+import { t, tCount } from "@/lib/i18n/t";
 import { getPrizeTiers } from "@/lib/prizes";
 import type { DatedDraw } from "@/lib/schedule";
 import { fillTemplate, lotteryPath, site } from "@/lib/site";
-import { plural, titleCase } from "@/lib/text";
-import { formatDate, formatDrawTime, formatWeekday } from "@/lib/time";
+import { titleCase } from "@/lib/text";
+import { formatDrawTime } from "@/lib/time";
 import type { FaqItem } from "@/sites/config";
 
 export interface UpcomingDrawInfo extends DatedDraw {
@@ -15,7 +17,10 @@ export interface UpcomingDrawInfo extends DatedDraw {
   expectedCode: string;
 }
 
-/** Values for the {placeholders} in the site's upcoming-draw titles and descriptions. */
+/**
+ * Values for the {placeholders} in upcoming-draw wording. `lottery` and `jackpot` are English
+ * source text (t() translates them when filling); dates are already in the page language.
+ */
 export const upcomingValues = ({ lottery, date, startMinutes, expectedCode }: UpcomingDrawInfo): Record<string, string> => ({
   lottery: lottery.name,
   code: expectedCode,
@@ -23,6 +28,7 @@ export const upcomingValues = ({ lottery, date, startMinutes, expectedCode }: Up
   weekday: formatWeekday(date),
   time: formatDrawTime(startMinutes),
   jackpot: lottery.jackpot,
+  price: lottery.ticketPrice,
 });
 
 /** How long after the start the complete result is normally out. */
@@ -30,32 +36,43 @@ const RESULT_MINUTES = 90;
 
 /** Questions people search for before a draw, answered from this draw's own details. */
 export const buildUpcomingFaq = (info: UpcomingDrawInfo, previous: Draw | null): FaqItem[] => {
-  const { lottery, startMinutes } = info;
-  const { code, date, weekday, time } = upcomingValues(info);
-  const name = `${lottery.name} ${code}`.trim();
+  const values = { ...upcomingValues(info), end: formatDrawTime(info.startMinutes + RESULT_MINUTES) };
   const place = titleCase(previous?.first.location);
   return [
     {
-      q: `When is the ${name} draw?`,
-      a: `The ${name} draw is on ${weekday}, ${date} at ${time} Indian time. It is held at Gorky Bhavan, near Bakery Junction in Thiruvananthapuram.`,
+      q: t("When is the {lottery} {code} draw?", values),
+      a: t(
+        "The {lottery} {code} draw is on {weekday}, {date} at {time} Indian time. It is held at Gorky Bhavan, near Bakery Junction in Thiruvananthapuram.",
+        values,
+      ),
     },
     {
-      q: `What is the first prize of ${name}?`,
-      a: `The first prize is ${lottery.jackpot}. A ${lottery.name} ticket costs ${lottery.ticketPrice}.`,
+      q: t("What is the first prize of {lottery} {code}?", values),
+      a: t("The first prize is {jackpot}. A {lottery} ticket costs {price}.", values),
     },
     {
-      q: `What time is the ${lottery.name} result published?`,
-      a: `The first prize is usually announced within minutes of the ${time} start. The complete ${lottery.name} result is normally out by about ${formatDrawTime(startMinutes + RESULT_MINUTES)}.`,
+      q: t("What time is the {lottery} result published?", values),
+      a: t(
+        "The first prize is usually announced within minutes of the {time} start. The complete {lottery} result is normally out by about {end}.",
+        values,
+      ),
     },
     {
-      q: `Where can I check the ${name} result?`,
-      a: `On this page. The winning numbers are added here while the draw runs, and you can type your ticket number into the checker to compare it. Confirm any prize with the Kerala Government Gazette result before you claim.`,
+      q: t("Where can I check the {lottery} {code} result?", values),
+      a: t(
+        "On this page. The winning numbers are added here while the draw runs, and you can type your ticket number into the checker to compare it. Confirm any prize with the Kerala Government Gazette result before you claim.",
+      ),
     },
     ...(previous && hasFirstPrize(previous)
       ? [
           {
-            q: `What was the last ${lottery.name} result?`,
-            a: `The last draw was ${previous.draw_code} on ${formatDate(previous.draw_date)}. The first prize went to ticket ${previous.first.ticket}${place ? `, sold in ${place}` : ""}.`,
+            q: t("What was the last {lottery} result?", values),
+            a: t(
+              place
+                ? "The last draw was {prevCode} on {prevDate}. The first prize went to ticket {ticket}, sold in {place}."
+                : "The last draw was {prevCode} on {prevDate}. The first prize went to ticket {ticket}.",
+              { prevCode: previous.draw_code, prevDate: formatDate(previous.draw_date), ticket: previous.first.ticket, place },
+            ),
           },
         ]
       : []),
@@ -70,20 +87,19 @@ export const buildUpcomingFaq = (info: UpcomingDrawInfo, previous: Draw | null):
 const UpcomingDraw = ({ info, previous, history }: { info: UpcomingDrawInfo; previous: Draw | null; history: Draw[] }) => {
   const { lottery, date, startMinutes, isBumper } = info;
   const values = upcomingValues(info);
-  const name = `${lottery.name} ${values.code}`.trim();
   const tiers = previous ? getPrizeTiers(previous) : [];
 
   return (
     <>
       <section className="upcoming panel" aria-labelledby="countdown-heading">
-        <h2 id="countdown-heading">{name} draw starts in</h2>
+        <h2 id="countdown-heading">{t("{lottery} {code} draw starts in", values)}</h2>
         <Countdown date={date} startMinutes={startMinutes} />
         <p>{fillTemplate(site.seo.upcomingLead, values)}</p>
       </section>
 
       <dl className="facts">
         <div>
-          <dt>Draw date</dt>
+          <dt>{t("Draw date")}</dt>
           <dd>
             <time dateTime={date}>
               {values.weekday}, {values.date}
@@ -91,51 +107,57 @@ const UpcomingDraw = ({ info, previous, history }: { info: UpcomingDrawInfo; pre
           </dd>
         </div>
         <div>
-          <dt>Draw time</dt>
+          <dt>{t("Draw time")}</dt>
           <dd>{values.time} IST</dd>
         </div>
         {values.code ? (
           <div>
-            <dt>Expected draw number</dt>
+            <dt>{t("Expected draw number")}</dt>
             <dd>{values.code}</dd>
           </div>
         ) : null}
         <div>
-          <dt>First prize</dt>
-          <dd>{lottery.jackpot}</dd>
+          <dt>{t("First prize")}</dt>
+          <dd>{t(lottery.jackpot)}</dd>
         </div>
         <div>
-          <dt>Ticket price</dt>
+          <dt>{t("Ticket price")}</dt>
           <dd>{lottery.ticketPrice}</dd>
         </div>
         <div>
-          <dt>Venue</dt>
-          <dd>Gorky Bhavan, Thiruvananthapuram</dd>
+          <dt>{t("Venue")}</dt>
+          <dd>{t("Gorky Bhavan, Thiruvananthapuram")}</dd>
         </div>
       </dl>
 
       {previous && tiers.length > 0 ? (
         <section aria-labelledby="structure-heading">
-          <h2 id="structure-heading">{lottery.name} prize structure</h2>
+          <h2 id="structure-heading">{t("{lottery} prize structure", values)}</h2>
           <p className="lead">
-            Prize amounts from the last {lottery.name} draw, {previous.draw_code}.
-            {isBumper ? " The department can change them for a new bumper, so check the back of your ticket." : ""}
+            {t("Prize amounts from the last {lottery} draw, {prevCode}.", { lottery: lottery.name, prevCode: previous.draw_code })}
+            {isBumper
+              ? ` ${t("The department can change them for a new bumper, so check the back of your ticket.")}`
+              : ""}
           </p>
           <div className="sheet-scroll">
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Prize</th>
-                  <th scope="col">Amount</th>
-                  <th scope="col">Drawn last time</th>
+                  <th scope="col">{t("Prize")}</th>
+                  <th scope="col">{t("Amount")}</th>
+                  <th scope="col">{t("Drawn last time")}</th>
                 </tr>
               </thead>
               <tbody>
                 {tiers.map(({ key, label, amount, tickets }) => (
                   <tr key={key}>
-                    <th scope="row">{label}</th>
+                    <th scope="row">{t(label)}</th>
                     <td>{amount || "–"}</td>
-                    <td>{plural(tickets.length, /[A-Z]/i.test(tickets[0] ?? "") ? "ticket" : "number")}</td>
+                    <td>
+                      {/[A-Z]/i.test(tickets[0] ?? "")
+                        ? tCount(tickets.length, "{count} ticket", "{count} tickets")
+                        : tCount(tickets.length, "{count} number", "{count} numbers")}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -146,15 +168,20 @@ const UpcomingDraw = ({ info, previous, history }: { info: UpcomingDrawInfo; pre
 
       {previous && hasFirstPrize(previous) ? (
         <section className="prose" aria-labelledby="last-heading">
-          <h2 id="last-heading">Last {lottery.name} result</h2>
+          <h2 id="last-heading">{t("Last {lottery} result", values)}</h2>
           <p>
-            {lottery.name} {previous.draw_code} was drawn on {formatWeekday(previous.draw_date)},{" "}
-            {formatDate(previous.draw_date)}. The first prize went to ticket <strong>{previous.first.ticket}</strong>
-            {previous.first.location ? `, sold in ${titleCase(previous.first.location)}` : ""}.
+            {t("{lottery} {prevCode} was drawn on {prevWeekday}, {prevDate}. The first prize went to ticket {ticket}.", {
+              lottery: lottery.name,
+              prevCode: previous.draw_code,
+              prevWeekday: formatWeekday(previous.draw_date),
+              prevDate: formatDate(previous.draw_date),
+              ticket: previous.first.ticket,
+            })}
+            {previous.first.location ? ` ${t("Ticket sold in {place}", { place: titleCase(previous.first.location) })}.` : ""}
           </p>
           <p>
             <Link href={lotteryPath(lottery.code, previous.draw_date)}>
-              See the full {lottery.name} {previous.draw_code} result
+              {t("See the full {lottery} {prevCode} result", { lottery: lottery.name, prevCode: previous.draw_code })}
             </Link>
           </p>
         </section>
@@ -162,26 +189,27 @@ const UpcomingDraw = ({ info, previous, history }: { info: UpcomingDrawInfo; pre
 
       {history.length > 0 ? (
         <section aria-labelledby="recent-heading">
-          <h2 id="recent-heading">Recent {lottery.name} first prize numbers</h2>
+          <h2 id="recent-heading">{t("Recent {lottery} first prize numbers", values)}</h2>
           <ResultList draws={history.slice(0, 6)} />
         </section>
       ) : null}
 
       <section className="prose" aria-labelledby="how-heading">
-        <h2 id="how-heading">How to check the {name} result</h2>
+        <h2 id="how-heading">{t("How to check the {lottery} {code} result", values)}</h2>
         <p>
-          Keep your ticket ready before {values.time} on {values.date}. The first prize number is announced first and
-          appears at the top of this page. The 2nd and 3rd prizes and the consolation prize follow, and the four-digit
-          lower prizes are added over the next hour.
+          {t(
+            "Keep your ticket ready before {time} on {date}. The first prize number is announced first and appears at the top of this page. The 2nd and 3rd prizes and the consolation prize follow, and the four-digit lower prizes are added over the next hour.",
+            values,
+          )}
         </p>
         <p>
-          For the top prizes your series letters and all six digits must match. For the lower prizes only the last
-          four digits count, in any series. You can also type your number into the ticket checker below once the
-          result is out.
+          {t(
+            "For the top prizes your series letters and all six digits must match. For the lower prizes only the last four digits count, in any series. You can also type your number into the ticket checker below once the result is out.",
+          )}
         </p>
       </section>
 
-      <Faq heading={`${name} questions`} items={buildUpcomingFaq(info, previous)} />
+      <Faq heading={t("{lottery} {code} questions", values)} items={buildUpcomingFaq(info, previous)} />
     </>
   );
 };

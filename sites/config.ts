@@ -16,6 +16,19 @@ export interface SiteConfig {
   /** Added to lottery slugs so every site has its own URL pattern (/karunya-jackpot-result …). */
   slugSuffix: string;
   colors: { brand: string; brandDark: string; accent: string; paper: string; ink: string };
+  /** Which optional page furniture this site uses. */
+  layout: {
+    /** Prize tiers as number blocks, or as one ruled table. */
+    tiers: "blocks" | "table";
+    /** Seven-day strip above draw pages. */
+    weekStrip: boolean;
+    /** Standing list of lotteries beside the page. */
+    sidebar: boolean;
+    /** Fixed navigation bar at the bottom on phones. */
+    bottomNav: boolean;
+    /** "Not the official site" line above the header. */
+    notice: boolean;
+  };
   /** Letters drawn inside the icon. */
   monogram: string;
   seo: {
@@ -64,6 +77,7 @@ export const site: SiteConfig = {
   tagline: "Today's draw, followed from 3 PM",
   slugSuffix: "-today",
   colors: { brand: "#0C4A5B", brandDark: "#07323E", accent: "#E5484D", paper: "#E6F3F5", ink: "#0E2A33" },
+  layout: { tiers: "blocks", weekStrip: true, sidebar: false, bottomNav: false, notice: false },
   monogram: "3",
   seo: {
     homeTitle: "Today Kerala Lottery Result 3 PM Live – Result Number",

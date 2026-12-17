@@ -1,5 +1,8 @@
 /** Prize tiers of a draw and the ticket checker that matches a number against them. */
 import { hasFirstPrize, type Draw, type PrizeTierKey } from "./draws";
+import { compactTicket, matchTicketEntry, type TicketInput } from "./ticketMatch";
+
+export { parseTicketInput, type TicketInput } from "./ticketMatch";
 
 export interface PrizeTier {
   key: "1st" | PrizeTierKey;
@@ -41,25 +44,6 @@ export const getPrizeTiers = (draw: Draw): PrizeTier[] =>
         : (draw.prizes?.[key] ?? []).filter((ticket) => Boolean(ticket?.trim())),
   })).filter(({ tickets }) => tickets.length > 0);
 
-const compact = (value: string): string => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-const digitsOf = (value: string): string => value.replace(/\D/g, "");
-
-export interface TicketInput {
-  /** Normalised input, e.g. "DN814011" or "4011". */
-  value: string;
-  digits: string;
-  hasSeries: boolean;
-  valid: boolean;
-}
-
-/** Accepts "DN 814011", "dn814011" or just the last 4–6 digits. */
-export const parseTicketInput = (raw: string): TicketInput => {
-  const value = compact(raw).slice(0, 10);
-  const digits = digitsOf(value);
-  const hasSeries = /^[A-Z]{1,3}\d{6}$/.test(value);
-  return { value, digits, hasSeries, valid: hasSeries || /^\d{4,6}$/.test(value) };
-};
-
 export interface TicketMatch {
   draw: Draw;
   tier: PrizeTier;
@@ -74,7 +58,7 @@ export interface TicketMatch {
  * from a different lottery is not reported as a win.
  */
 const isSameLotterySeries = (input: TicketInput, draw: Draw): boolean => {
-  const drawSeries = compact(draw.first?.ticket ?? "").match(/^[A-Z]/)?.[0];
+  const drawSeries = compactTicket(draw.first?.ticket ?? "").match(/^[A-Z]/)?.[0];
   return !input.hasSeries || !drawSeries || drawSeries === input.value[0];
 };
 
@@ -84,21 +68,8 @@ export const findTicketMatches = (input: TicketInput, draws: Draw[]): TicketMatc
   return draws.filter((draw) => isSameLotterySeries(input, draw)).flatMap((draw) =>
     getPrizeTiers(draw).flatMap((tier) =>
       tier.tickets.flatMap((ticket): TicketMatch[] => {
-        const entry = compact(ticket);
-        const entryIsFull = /[A-Z]/.test(entry);
-        if (entryIsFull) {
-          if (input.hasSeries) {
-            return entry === input.value ? [{ draw, tier, matchedTicket: ticket, seriesUnchecked: false }] : [];
-          }
-          // Digits only: a 6-digit number can be compared, the series cannot.
-          return input.digits.length === 6 && digitsOf(entry) === input.digits
-            ? [{ draw, tier, matchedTicket: ticket, seriesUnchecked: true }]
-            : [];
-        }
-        // Lower tiers are published as the last four digits and apply to every series.
-        return entry.length >= 3 && input.digits.endsWith(entry)
-          ? [{ draw, tier, matchedTicket: ticket, seriesUnchecked: false }]
-          : [];
+        const match = matchTicketEntry(input, ticket);
+        return match ? [{ draw, tier, matchedTicket: ticket, ...match }] : [];
       }),
     ),
   );

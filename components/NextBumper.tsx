@@ -1,8 +1,10 @@
-import Link from "next/link";
 import Countdown from "./Countdown";
+import Link from "./Link";
+import { formatDate, formatWeekday } from "@/lib/i18n/format";
+import { t } from "@/lib/i18n/t";
 import type { DatedDraw } from "@/lib/schedule";
 import { lotteryPath } from "@/lib/site";
-import { formatDate, formatDrawTime, formatWeekday } from "@/lib/time";
+import { formatDrawTime } from "@/lib/time";
 
 /** Highlight for the next announced bumper draw: date, first prize, countdown and a link to its page. */
 const NextBumper = ({ bumper }: { bumper: DatedDraw | null }) => {
@@ -11,15 +13,17 @@ const NextBumper = ({ bumper }: { bumper: DatedDraw | null }) => {
   return (
     <aside className="next-bumper" aria-labelledby="next-bumper-heading">
       <div className="next-bumper-body">
-        <h2 id="next-bumper-heading">Next bumper: {lottery.name}</h2>
+        <h2 id="next-bumper-heading">{t("Next bumper: {lottery}", { lottery: lottery.name })}</h2>
         <p>
           <time dateTime={date}>
             {formatWeekday(date)}, {formatDate(date)}
-          </time>{" "}
-          at {formatDrawTime(startMinutes)}. First prize {lottery.jackpot}, ticket {lottery.ticketPrice}.
+          </time>
+          {", "}
+          {formatDrawTime(startMinutes)}.{" "}
+          {t("First prize {jackpot}, ticket {price}.", { jackpot: lottery.jackpot, price: lottery.ticketPrice })}
         </p>
         <Link className="status-link" href={lotteryPath(lottery.code, date)}>
-          {lottery.name} draw details and countdown
+          {t("{lottery} draw details and countdown", { lottery: lottery.name })}
         </Link>
       </div>
       <Countdown date={date} startMinutes={startMinutes} />
