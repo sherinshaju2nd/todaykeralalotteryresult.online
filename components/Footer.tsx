@@ -7,7 +7,7 @@ const LEGAL_LINKS = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy-policy", label: "Privacy policy" },
-  { href: "/terms", label: "Terms of use" },
+  { href: "/terms", label: "Terms and conditions" },
   { href: "/disclaimer", label: "Disclaimer" },
 ];
 

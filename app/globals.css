@@ -1093,3 +1093,38 @@ a.sched-date {
 .previous-links .btn {
   margin-top: 1rem;
 }
+
+/* Legal and information pages --------------------------------------------- */
+
+.prose ul {
+  margin: 0 0 1em;
+  padding-left: 1.3rem;
+  list-style: disc;
+}
+
+.prose li + li {
+  margin-top: 0.35rem;
+}
+
+.legal-updated {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.legal-note {
+  padding: 0.9rem 1.1rem;
+  border-left: 5px solid var(--accent);
+  background: var(--surface);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.legal-closing {
+  margin-top: 2rem;
+  font-weight: 700;
+}
+
+.contact-email {
+  font-size: 1.15rem;
+  font-weight: 700;
+}

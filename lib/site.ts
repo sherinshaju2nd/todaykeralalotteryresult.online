@@ -13,6 +13,19 @@ export const SITE_URL = (process.env.SITE_URL ?? `https://www.${site.domain}`).r
 
 export const CONTACT_EMAIL = process.env.CONTACT_EMAIL ?? `contact@${site.domain}`;
 
+/**
+ * Who runs the site, shown on the about, contact and privacy pages when set, for example
+ * OPERATOR_NAME="A. Name" and OPERATOR_LOCATION="Kochi, Kerala, India". Left empty, the pages
+ * say the site is privately run.
+ */
+export const OPERATOR = [process.env.OPERATOR_NAME, process.env.OPERATOR_LOCATION]
+  .map((value) => value?.trim())
+  .filter(Boolean)
+  .join(", ");
+
+/** Date the terms, privacy policy and disclaimer were last changed (YYYY-MM-DD). */
+export const LEGAL_UPDATED = "2026-12-17";
+
 export const absoluteUrl = (path = "/"): string => `${SITE_URL}${path === "/" ? "" : path}`;
 
 /** "/karunya-jackpot-result" (and "/karunya-jackpot-result/2026-12-16" with a date). */
