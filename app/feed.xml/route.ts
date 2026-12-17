@@ -1,4 +1,5 @@
 import { getDrawTitle, getRecentSummaries, hasFirstPrize } from "@/lib/draws";
+import { WEBSUB_HUB } from "@/lib/indexNow";
 import { SITE_URL, absoluteUrl, lotteryPath, site } from "@/lib/site";
 import { drawStartIso, formatDate, DRAW_START_MINUTES } from "@/lib/time";
 
@@ -35,6 +36,7 @@ export const GET = async (): Promise<Response> => {
     <description>${escapeXml(site.seo.homeDescription)}</description>
     <language>en-IN</language>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${WEBSUB_HUB}" rel="hub" />
 ${items}
   </channel>
 </rss>

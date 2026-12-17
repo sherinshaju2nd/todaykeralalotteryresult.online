@@ -25,10 +25,22 @@ It does not open a realtime connection, so it never uses the main site's connect
 
 To preview another day locally: `PREVIEW_DATE=2026-10-02 npm run dev` (ignored in production).
 
+## Daily refresh
+
+`vercel.json` schedules two calls a day to `/api/cron/midnight`:
+
+- 00:15 IST: rebuilds the pages that carry today's date (homepage title, yesterday page, sitemap,
+  feed, today's draw page) so search engines never get yesterday's copy, then notifies search
+  engines through IndexNow and the feed hub.
+- 17:00 IST: the same after the draw, so the finished result is what gets crawled.
+
+Set `CRON_SECRET` in Vercel or the route refuses every call. On Vercel's Hobby plan a cron can
+fire up to an hour late. The IndexNow key is the `.txt` file in `public/`; keep it.
+
 ## Deploy (Vercel)
 
 1. Create a Vercel project with this folder as the root directory (framework: Next.js).
-2. Add the two Supabase variables. Optional: `CONTACT_EMAIL`, `GOOGLE_SITE_VERIFICATION`.
+2. Add the two Supabase variables and `CRON_SECRET`. Optional: `CONTACT_EMAIL`, `GOOGLE_SITE_VERIFICATION`.
    Canonical URLs use the `www` host; set `SITE_URL` only if the site is served from another origin.
 3. Add the domain todaykeralalotteryresult.online with `www.todaykeralalotteryresult.online` as primary (the bare domain should redirect to it).
 4. Submit `/sitemap.xml` in Google Search Console.

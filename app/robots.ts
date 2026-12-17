@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
-const DISALLOW = ["/check-ticket?*"];
+const DISALLOW = ["/check-ticket?*", "/api/"];
 
 /** AI assistants and answer engines: named so they are clearly welcome to read and cite results. */
 const AI_ANSWER_BOTS = [

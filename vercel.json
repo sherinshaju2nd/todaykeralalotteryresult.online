@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/midnight?run=midnight",
+      "schedule": "45 18 * * *"
+    },
+    {
+      "path": "/api/cron/midnight?run=result",
+      "schedule": "30 11 * * *"
+    }
+  ]
+}
