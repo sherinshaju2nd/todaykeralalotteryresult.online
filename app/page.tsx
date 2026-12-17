@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import LiveRefresh from "@/components/LiveRefresh";
 import TodayHome from "@/components/home/TodayHome";
+import { LOGO } from "@/lib/brand";
 import { getHomeData } from "@/lib/home";
 import { SITE_URL, absoluteUrl, site } from "@/lib/site";
 
@@ -38,7 +39,8 @@ const HomePage = async () => {
               "@id": `${SITE_URL}/#organization`,
               name: site.name,
               url: SITE_URL,
-              logo: absoluteUrl("/icon"),
+              logo: absoluteUrl(LOGO.png),
+              image: absoluteUrl("/opengraph-image.jpg"),
             },
             {
               "@type": "FAQPage",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LOGO } from "@/lib/brand";
 import { WEEKLY_LOTTERIES } from "@/lib/lotteries";
 import { lotteryPath, site } from "@/lib/site";
 
@@ -14,6 +15,16 @@ const Footer = () => (
   <footer className="site-footer">
     <div className="wrap footer-grid">
       <div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size local file */}
+        <img
+          className="footer-logo"
+          src={LOGO.src}
+          width={LOGO.width}
+          height={LOGO.height}
+          alt={`${site.name} logo`}
+          loading="lazy"
+          decoding="async"
+        />
         <p className="footer-name">{site.name}</p>
         <p className="footer-note">
           Independent results website. Not affiliated with the Government of Kerala or the Directorate of Kerala

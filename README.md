@@ -4,6 +4,7 @@ Standalone Next.js website. Results are read (read-only) from Supabase with the 
 
 - Site name, colours, search titles, FAQ and wording: `sites/config.ts`
 - Styles: `app/globals.css`
+- Logo, favicon and share image: `public/logo.*`, `public/icon-*.png`, `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`, `app/opengraph-image.jpg`
 - Homepage layout: `components/home/TodayHome.tsx`
 
 ## Run locally

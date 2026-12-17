@@ -149,8 +149,17 @@ main > .wrap {
   line-height: 1.1;
 }
 
-.logo svg {
+.logo-mark {
   flex: none;
+  width: auto;
+  height: 3.5rem;
+}
+
+.footer-logo {
+  display: block;
+  width: auto;
+  height: 8.5rem;
+  margin-bottom: 0.9rem;
 }
 
 .site-nav {

@@ -39,6 +39,9 @@ interface PageMetaInput {
   noindex?: boolean;
 }
 
+/** The 1200×630 share image (app/opengraph-image.jpg), named explicitly so every page carries it. */
+const SHARE_IMAGE = { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `${site.name} logo` };
+
 /** Metadata for an inner page: canonical URL, Open Graph and Twitter card. */
 export const pageMetadata = ({ title, description, path, noindex = false }: PageMetaInput): Metadata => ({
   title,
@@ -52,6 +55,7 @@ export const pageMetadata = ({ title, description, path, noindex = false }: Page
     siteName: site.name,
     type: "website",
     locale: "en_IN",
+    images: [SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image", title, description },
+  twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
 });
