@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import Countdown from "@/components/Countdown";
 import { FirstPrize, PrizeTiers } from "@/components/DrawResult";
 import ResultList from "@/components/ResultList";
 import TicketForm from "@/components/TicketForm";
 import { FullResultLink } from "@/components/home/blocks";
 import { getLatestDrawForLottery, getLotteryHistory } from "@/lib/draws";
+import { getDayDraw, getUpcomingBumpers } from "@/lib/schedule";
 import { ALL_LOTTERIES } from "@/lib/lotteries";
 import { fillTemplate, lotteryFromSegment, lotteryPath, pageMetadata, site } from "@/lib/site";
-import { DRAW_TIME_LABEL, formatDate, formatWeekday } from "@/lib/time";
+import { DRAW_TIME_LABEL, formatDate, formatDrawTime, formatWeekday, getISTDate } from "@/lib/time";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 interface LotteryPageProps {
   params: Promise<{ lottery: string }>;
@@ -36,7 +39,18 @@ const LotteryPage = async ({ params }: LotteryPageProps) => {
   const lottery = lotteryFromSegment(segment);
   if (!lottery) notFound();
 
-  const [latest, history] = await Promise.all([getLatestDrawForLottery(lottery.code), getLotteryHistory(lottery.code, 40)]);
+  const today = getISTDate();
+  const [latest, history, todayDraw, upcomingBumpers] = await Promise.all([
+    getLatestDrawForLottery(lottery.code),
+    getLotteryHistory(lottery.code, 40),
+    getDayDraw(today),
+    getUpcomingBumpers(today),
+  ]);
+  // The next draw that already has its own page: today's (until its result is in) or an announced bumper.
+  const drawnToday = todayDraw.lottery.code === lottery.code && latest?.draw_date !== today;
+  const nextDraw = drawnToday
+    ? { date: today, ...todayDraw }
+    : upcomingBumpers.find((bumper) => bumper.lottery.code === lottery.code);
   const earlier = history.filter(({ draw_date }) => draw_date !== latest?.draw_date);
 
   return (
@@ -62,6 +76,23 @@ const LotteryPage = async ({ params }: LotteryPageProps) => {
           <dd>{lottery.ticketPrice}</dd>
         </div>
       </dl>
+      {nextDraw ? (
+        <div className="status">
+          <div className="status-body">
+            <p className="status-text">
+              {drawnToday ? "Today's" : "Next"} {lottery.name} draw:{" "}
+              <time dateTime={nextDraw.date}>
+                {formatWeekday(nextDraw.date)}, {formatDate(nextDraw.date)}
+              </time>{" "}
+              at {formatDrawTime(nextDraw.startMinutes)}.
+            </p>
+            <Link className="status-link" href={lotteryPath(lottery.code, nextDraw.date)}>
+              {lottery.name} draw details, countdown and result
+            </Link>
+          </div>
+          <Countdown date={nextDraw.date} startMinutes={nextDraw.startMinutes} />
+        </div>
+      ) : null}
       {latest ? (
         <section className="panel" aria-labelledby="latest-heading">
           <h2 id="latest-heading">

@@ -3,15 +3,30 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { FirstPrize, PrizeTiers } from "@/components/DrawResult";
+import JsonLd from "@/components/JsonLd";
+import LiveRefresh from "@/components/LiveRefresh";
+import StatusBadge, { describePostponed, postponedLabel } from "@/components/StatusBadge";
 import TicketForm from "@/components/TicketForm";
+import UpcomingDraw, { buildUpcomingFaq, upcomingValues, type UpcomingDrawInfo } from "@/components/UpcomingDraw";
 import WeekStrip from "@/components/WeekStrip";
-import { getDraw, getLotteryHistory, hasFirstPrize, type Draw } from "@/lib/draws";
+import {
+  getDraw,
+  getDrawStatus,
+  getLatestDrawForLottery,
+  getLotteryHistory,
+  getPostponedDraw,
+  hasFirstPrize,
+  type Draw,
+} from "@/lib/draws";
+import { looksComplete } from "@/lib/home";
+import type { Lottery } from "@/lib/lotteries";
 import { getPrizeTiers } from "@/lib/prizes";
-import { fillTemplate, lotteryFromSegment, lotteryPath, pageMetadata, site } from "@/lib/site";
+import { getExpectedDrawCode, getScheduledDraw } from "@/lib/schedule";
+import { absoluteUrl, fillTemplate, lotteryFromSegment, lotteryPath, pageMetadata, site } from "@/lib/site";
 import { plural, titleCase } from "@/lib/text";
-import { formatDate, formatWeekday, getISTDate, isValidDate } from "@/lib/time";
+import { drawStartIso, formatDate, formatDrawTime, formatWeekday, getISTDate, isValidDate } from "@/lib/time";
 
-export const revalidate = 300;
+export const revalidate = 20;
 
 // Nothing is pre-built; each page is rendered on first visit and then cached (ISR).
 export const generateStaticParams = (): { lottery: string; date: string }[] => [];
@@ -31,13 +46,30 @@ export const generateMetadata = async ({ params }: DrawPageProps): Promise<Metad
   if (!resolved) return {};
   const { lottery, date } = resolved;
   const draw = await getDraw(lottery.code, date);
-  const values = { lottery: lottery.name, code: draw?.draw_code ?? "", date: formatDate(date) };
+  const path = lotteryPath(lottery.code, date);
+  if (draw) {
+    const values = { lottery: lottery.name, code: draw.draw_code, date: formatDate(date) };
+    return pageMetadata({
+      title: fillTemplate(site.seo.drawTitle, values),
+      description: fillTemplate(site.seo.drawDescription, values),
+      path,
+    });
+  }
+  // No result yet: a scheduled draw gets its own indexable "before the draw" page.
+  const upcoming = await loadUpcoming(lottery, date);
+  if (!upcoming) return pageMetadata({ title: `${lottery.name} result ${formatDate(date)}`, description: "", path, noindex: true });
+  const values = upcomingValues(upcoming);
   return pageMetadata({
-    title: fillTemplate(site.seo.drawTitle, values),
-    description: fillTemplate(site.seo.drawDescription, values),
-    path: lotteryPath(lottery.code, date),
-    noindex: !draw,
+    title: fillTemplate(site.seo.upcomingTitle, values),
+    description: fillTemplate(site.seo.upcomingDescription, values),
+    path,
   });
+};
+
+/** Details of a draw that is scheduled (today, or an announced bumper) but has no result yet. */
+const loadUpcoming = async (lottery: Lottery, date: string): Promise<UpcomingDrawInfo | null> => {
+  const scheduled = await getScheduledDraw(lottery.code, date, getISTDate());
+  return scheduled ? { ...scheduled, expectedCode: await getExpectedDrawCode(lottery) } : null;
 };
 
 /** A plain-language summary of this particular draw, built from its own numbers. */
@@ -59,13 +91,24 @@ const DrawPage = async ({ params }: DrawPageProps) => {
   if (!resolved) notFound();
   const { lottery, date } = resolved;
 
-  const [draw, history] = await Promise.all([getDraw(lottery.code, date), getLotteryHistory(lottery.code, 40)]);
   const today = getISTDate();
-  if (!draw && date !== today) notFound();
+  const isToday = date === today;
+  const [draw, history, status] = await Promise.all([
+    getDraw(lottery.code, date),
+    getLotteryHistory(lottery.code, 40),
+    isToday ? getDrawStatus(date, lottery.code) : null,
+  ]);
+  // Only looked up when there is no result: a holiday or postponed day gets a notice, not a 404.
+  const postponed = draw ? null : await getPostponedDraw(date, lottery.code);
+  const upcoming = draw || postponed ? null : await loadUpcoming(lottery, date);
+  if (!draw && !postponed && !upcoming) notFound();
+  const previous = upcoming ? await getLatestDrawForLottery(lottery.code) : null;
+  const complete = status === "completed" || (status !== "live" && looksComplete(draw)) || Boolean(postponed);
+  const badge = postponed ? "postponed" : !isToday || (!draw && !status) ? null : complete ? "completed" : "live";
 
   const index = history.findIndex(({ draw_date }) => draw_date === date);
   const newer = index > 0 ? history[index - 1] : undefined;
-  const older = index >= 0 ? history[index + 1] : undefined;
+  const older = index >= 0 ? history[index + 1] : upcoming ? history[0] : undefined;
 
   return (
     <div className="wrap stack">
@@ -78,13 +121,15 @@ const DrawPage = async ({ params }: DrawPageProps) => {
       />
       <header className="page-head">
         <h1>
-          {lottery.name} {draw?.draw_code ?? ""} result
+          {lottery.name} {draw?.draw_code ?? upcoming?.expectedCode ?? ""} result
         </h1>
         <p className="lead">
           <time dateTime={date}>
             {formatWeekday(date)}, {formatDate(date)}
           </time>
+          {upcoming ? `, draw at ${formatDrawTime(upcoming.startMinutes)}` : ""}
         </p>
+        {badge ? <StatusBadge kind={badge} label={postponed ? postponedLabel(postponed) : undefined} /> : null}
       </header>
       {draw ? (
         <>
@@ -102,12 +147,50 @@ const DrawPage = async ({ params }: DrawPageProps) => {
             </p>
           </section>
         </>
-      ) : (
-        <p className="empty">
-          The {lottery.name} result for today has not been published yet. The draw starts at 3:00 PM and this page
-          fills in as numbers are announced.
-        </p>
-      )}
+      ) : postponed ? (
+        <p className="empty">{describePostponed(postponed, lottery.name)}</p>
+      ) : upcoming ? (
+        <>
+          <UpcomingDraw info={upcoming} previous={previous} history={history} />
+          <JsonLd
+            data={{
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Event",
+                  name: `${lottery.name} ${upcoming.expectedCode} lottery draw`.replace(/\s+/g, " "),
+                  description: fillTemplate(site.seo.upcomingDescription, upcomingValues(upcoming)),
+                  startDate: drawStartIso(upcoming.date, upcoming.startMinutes),
+                  eventStatus: "https://schema.org/EventScheduled",
+                  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+                  url: absoluteUrl(lotteryPath(lottery.code, date)),
+                  image: absoluteUrl("/opengraph-image.jpg"),
+                  location: {
+                    "@type": "Place",
+                    name: "Gorky Bhavan",
+                    address: {
+                      "@type": "PostalAddress",
+                      streetAddress: "Near Bakery Junction",
+                      addressLocality: "Thiruvananthapuram",
+                      addressRegion: "Kerala",
+                      addressCountry: "IN",
+                    },
+                  },
+                  organizer: { "@type": "GovernmentOrganization", name: "Directorate of Kerala State Lotteries" },
+                },
+                {
+                  "@type": "FAQPage",
+                  mainEntity: buildUpcomingFaq(upcoming, previous).map(({ q, a }) => ({
+                    "@type": "Question",
+                    name: q,
+                    acceptedAnswer: { "@type": "Answer", text: a },
+                  })),
+                },
+              ],
+            }}
+          />
+        </>
+      ) : null}
       <section className="panel" aria-labelledby="check-heading">
         <h2 id="check-heading">Check your ticket</h2>
         <TicketForm />
@@ -128,6 +211,7 @@ const DrawPage = async ({ params }: DrawPageProps) => {
           <span />
         )}
       </nav>
+      {isToday ? <LiveRefresh renderedDate={today} complete={complete} /> : null}
     </div>
   );
 };

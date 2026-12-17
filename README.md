@@ -16,6 +16,15 @@ npm run dev      # http://localhost:3104
 
 `.env.local` needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
+## Live updates
+
+During the draw (1:55 PM to 5:00 PM IST) an open page re-reads today's result every 20 seconds.
+It reads the same tables the main site writes to: `draw_results`, `draw_status` (Live / Complete
+badge), `postponed_draws` (holiday and postponed notices) and `lotteries` (bumper date and time).
+It does not open a realtime connection, so it never uses the main site's connection quota.
+
+To preview another day locally: `PREVIEW_DATE=2026-10-02 npm run dev` (ignored in production).
+
 ## Deploy (Vercel)
 
 1. Create a Vercel project with this folder as the root directory (framework: Next.js).

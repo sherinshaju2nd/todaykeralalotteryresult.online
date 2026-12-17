@@ -6,7 +6,8 @@ import { LOGO } from "@/lib/brand";
 import { getHomeData } from "@/lib/home";
 import { SITE_URL, absoluteUrl, site } from "@/lib/site";
 
-export const revalidate = 60;
+// The page itself is rebuilt often; how often the database is actually read is set in lib/draws.ts.
+export const revalidate = 20;
 
 export const metadata: Metadata = {
   title: { absolute: site.seo.homeTitle },

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllDrawKeys } from "@/lib/draws";
 import { ALL_LOTTERIES, getLotteryByCode } from "@/lib/lotteries";
+import { getUpcomingDraws } from "@/lib/schedule";
 import { absoluteUrl, lotteryPath } from "@/lib/site";
 import { FIRST_MONTH, getISTDate, listMonths } from "@/lib/time";
 
@@ -11,6 +12,10 @@ const STATIC_PATHS = ["/results", "/check-ticket", "/schedule", "/lotteries", "/
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const today = getISTDate();
   const draws = (await getAllDrawKeys()).filter(({ lottery_code }) => Boolean(getLotteryByCode(lottery_code)));
+  // Today's draw and announced bumpers have a page before any result is published.
+  const upcoming = (await getUpcomingDraws(today)).filter(
+    ({ lottery, date }) => !draws.some((draw) => draw.lottery_code === lottery.code && draw.draw_date === date),
+  );
   return [
     { url: absoluteUrl("/"), lastModified: today, changeFrequency: "daily", priority: 1 },
     ...STATIC_PATHS.map((path) => ({ url: absoluteUrl(path), changeFrequency: "monthly" as const, priority: 0.5 })),
@@ -23,6 +28,12 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       url: absoluteUrl(`/results/${month}`),
       changeFrequency: "monthly" as const,
       priority: 0.4,
+    })),
+    ...upcoming.map(({ lottery, date }) => ({
+      url: absoluteUrl(lotteryPath(lottery.code, date)),
+      lastModified: today,
+      changeFrequency: "daily" as const,
+      priority: 0.9,
     })),
     ...draws.map(({ lottery_code, draw_date }) => ({
       url: absoluteUrl(lotteryPath(lottery_code, draw_date)),

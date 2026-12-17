@@ -1,4 +1,5 @@
 import { FirstPrize, PrizeTiers } from "@/components/DrawResult";
+import NextBumper from "@/components/NextBumper";
 import ResultList from "@/components/ResultList";
 import TicketForm from "@/components/TicketForm";
 import WeekStrip from "@/components/WeekStrip";
@@ -16,6 +17,7 @@ const TodayHome = ({ data }: { data: HomeData }) => (
       <p className="lead">{site.home.lead}</p>
     </header>
     <TodayStatus data={data} />
+    <NextBumper bumper={data.nextBumper} />
     {data.featured ? (
       <section className="panel" aria-labelledby="result-heading">
         <h2 id="result-heading">

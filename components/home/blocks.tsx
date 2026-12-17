@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Countdown from "@/components/Countdown";
 import Faq from "@/components/Faq";
+import StatusBadge, { describePostponed, postponedLabel } from "@/components/StatusBadge";
 import { getDrawTitle, type Draw } from "@/lib/draws";
 import type { HomeData } from "@/lib/home";
 import { lotteryPath, site } from "@/lib/site";
-import { DRAW_TIME_LABEL, formatDate, formatWeekday } from "@/lib/time";
+import { formatDate, formatDrawTime, formatWeekday } from "@/lib/time";
 
 /** "Karunya Plus KN-123, Thursday 17 December 2026". */
 export const DrawLine = ({ draw }: { draw: Draw }) => (
@@ -16,22 +17,61 @@ export const DrawLine = ({ draw }: { draw: Draw }) => (
   </p>
 );
 
-/** What is being drawn today and how long until it starts. Hidden once today's result is in. */
+/**
+ * Today's draw at a glance: a holiday or postponed notice, the live / complete status once the
+ * draw has started, or the lottery name with a countdown before it. On a bumper day the bumper
+ * is today's draw (2 PM) and takes the place of the weekly lottery.
+ */
 export const TodayStatus = ({ data }: { data: HomeData }) => {
-  if (data.todayDraw) {
+  const { today, todayLottery, todayDraw, postponed, status, complete, isBumperDay, startMinutes } = data;
+
+  if (postponed && !todayDraw) {
     return (
-      <p className="status is-in">
-        {data.complete ? "Today's result is complete." : "Today's draw is being announced. Numbers are added every minute."}
-      </p>
+      <div className="status is-postponed">
+        <div className="status-body">
+          <StatusBadge kind="postponed" label={postponedLabel(postponed)} />
+          <p className="status-text">{describePostponed(postponed, todayLottery.name)}</p>
+        </div>
+      </div>
     );
   }
+
+  if (todayDraw || status) {
+    const finished = status === "completed" || (status !== "live" && complete);
+    return (
+      <div className="status is-in">
+        <div className="status-body">
+          <StatusBadge kind={finished ? "completed" : "live"} />
+          <p className="status-text">
+            {finished
+              ? `Today's ${todayLottery.name} result is complete.`
+              : `Today's ${todayLottery.name} draw is being announced. New numbers appear here within seconds.`}
+          </p>
+          <Link className="status-link" href={lotteryPath(todayLottery.code, today)}>
+            {finished ? `See the complete ${todayLottery.name} result` : `Follow the ${todayLottery.name} draw live`}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="status">
-      <p className="status-text">
-        Today, {formatWeekday(data.today)}: <Link href={lotteryPath(data.todayLottery.code)}>{data.todayLottery.name}</Link>{" "}
-        is drawn at {DRAW_TIME_LABEL}.
-      </p>
-      <Countdown />
+      <div className="status-body">
+        <p className="status-text">
+          Today, {formatWeekday(today)}: <Link href={lotteryPath(todayLottery.code)}>{todayLottery.name}</Link> is drawn at{" "}
+          {formatDrawTime(startMinutes)}.
+        </p>
+        <Link className="status-link" href={lotteryPath(todayLottery.code, today)}>
+          Today&apos;s {todayLottery.name} draw: timer, prize structure and result
+        </Link>
+        {isBumperDay ? (
+          <p className="status-extra">
+            Bumper day: first prize {todayLottery.jackpot}. The weekly lottery is not drawn today.
+          </p>
+        ) : null}
+      </div>
+      <Countdown startMinutes={startMinutes} />
     </div>
   );
 };

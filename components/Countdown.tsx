@@ -1,46 +1,41 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DRAW_END_MINUTES, DRAW_START_MINUTES } from "@/lib/time";
-
-const istSeconds = (): number => {
-  const [h = "0", m = "0", s = "0"] = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  })
-    .format(new Date())
-    .split(":");
-  return Number(h) * 3600 + Number(m) * 60 + Number(s);
-};
+import { DRAW_END_MINUTES, DRAW_START_MINUTES, drawStartTimestamp, getISTDate } from "@/lib/time";
 
 const pad = (value: number): string => String(value).padStart(2, "0");
 
-/** Time left until today's 3 PM draw. Shows a live label during the draw, nothing after it. */
-const Countdown = () => {
+/**
+ * Time left until a draw starts. `date` defaults to today; `startMinutes` is 3 PM for weekly
+ * draws and 2 PM for bumpers. Shows a live label during the draw and a finished label after it.
+ */
+const Countdown = ({ startMinutes = DRAW_START_MINUTES, date }: { startMinutes?: number; date?: string }) => {
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
-    const tick = () => setNow(istSeconds());
+    const tick = () => setNow(Date.now());
     tick();
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
   }, []);
 
   if (now === null) return <span className="countdown" aria-hidden="true">--:--:--</span>;
-  const left = DRAW_START_MINUTES * 60 - now;
+
+  const start = drawStartTimestamp(date ?? getISTDate(new Date(now)), startMinutes);
+  const left = Math.floor((start - now) / 1000);
   if (left <= 0) {
-    return now < DRAW_END_MINUTES * 60 ? (
+    const end = start + (DRAW_END_MINUTES - startMinutes) * 60_000;
+    return now < end ? (
       <span className="countdown is-live">Draw in progress</span>
     ) : (
       <span className="countdown is-done">Draw finished</span>
     );
   }
+  const days = Math.floor(left / 86_400);
   return (
-    <span className="countdown" role="timer" aria-label="Time until the 3 PM draw">
-      {pad(Math.floor(left / 3600))}:{pad(Math.floor((left % 3600) / 60))}:{pad(left % 60)}
+    <span className="countdown" role="timer" aria-label="Time until the draw starts">
+      {days > 0 ? <span className="countdown-days">{days}d </span> : null}
+      {pad(Math.floor((left % 86_400) / 3600))}:{pad(Math.floor((left % 3600) / 60))}:{pad(left % 60)}
     </span>
   );
 };

@@ -28,6 +28,10 @@ export interface SiteConfig {
     lotteryDescription: string;
     drawTitle: string;
     drawDescription: string;
+    /** Before the draw. Also takes "{weekday}", "{time}" and "{jackpot}". */
+    upcomingTitle: string;
+    upcomingDescription: string;
+    upcomingLead: string;
   };
   home: {
     heading: string;
@@ -62,6 +66,11 @@ export const site: SiteConfig = {
     drawTitle: "{lottery} {code} – Kerala Lottery Result {date}",
     drawDescription:
       "Kerala lottery result for {date}: {lottery} {code} winning numbers for all prize tiers, as announced from 3 PM.",
+    upcomingTitle: "{lottery} {code} – Kerala Lottery Result {date}, Live from {time}",
+    upcomingDescription:
+      "Kerala lottery result for {date}: {lottery} {code} is drawn at {time}, first prize {jackpot}. Countdown now, live numbers on this page during the draw.",
+    upcomingLead:
+      "{lottery} {code} is drawn on {weekday}, {date}. The draw starts at {time} and the numbers are added to this page while it runs.",
   },
   home: {
     heading: "Today Kerala lottery result",

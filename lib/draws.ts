@@ -4,7 +4,7 @@
  * never write to the database and add very little load to it.
  */
 import { getLotteryByCode } from "./lotteries";
-import { nextMonthStart } from "./time";
+import { BUMPER_START_MINUTES, isLiveWindow, nextMonthStart, parseDrawTime } from "./time";
 
 export interface FirstPrize {
   ticket?: string;
@@ -63,10 +63,11 @@ const mapRow = (row: DrawRow): Draw => ({
 });
 
 /** Runs one PostgREST query. Returns [] (and logs) on any failure so a page still renders. */
-const query = async <T>(
+export const query = async <T>(
   label: string,
   params: Record<string, string> | URLSearchParams,
   revalidate: number,
+  table = "draw_results",
 ): Promise<T[]> => {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     console.error(`[draws] ${label}: NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY are not set`);
@@ -74,7 +75,7 @@ const query = async <T>(
   }
   try {
     const search = new URLSearchParams(params).toString();
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/draw_results?${search}`, {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${search}`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
       next: { revalidate },
     });
@@ -90,8 +91,13 @@ const query = async <T>(
   }
 };
 
-const LIVE = 60;
 const HOURLY = 3600;
+
+/**
+ * How long today's data may be cached. Short while a draw is being announced, long otherwise:
+ * results cannot change outside the draw window, so there is no reason to keep asking.
+ */
+const liveTtl = (): number => (isLiveWindow() ? 20 : 600);
 
 /** The latest `limit` draws with full prize lists, newest first. */
 export const getLatestDraws = async (limit = 8): Promise<Draw[]> =>
@@ -99,7 +105,7 @@ export const getLatestDraws = async (limit = 8): Promise<Draw[]> =>
     await query<DrawRow>(
       "latest draws",
       { select: FULL_COLUMNS, order: "draw_date.desc,lottery_code.asc", limit: String(limit) },
-      LIVE,
+      liveTtl(),
     )
   ).map(mapRow);
 
@@ -108,7 +114,7 @@ export const getDraw = async (lotteryCode: string, date: string): Promise<Draw |
   const rows = await query<DrawRow>(
     "single draw",
     { select: FULL_COLUMNS, lottery_code: `eq.${lotteryCode.toUpperCase()}`, draw_date: `eq.${date}`, limit: "1" },
-    LIVE,
+    liveTtl(),
   );
   return rows[0] ? mapRow(rows[0]) : null;
 };
@@ -118,7 +124,7 @@ export const getLatestDrawForLottery = async (lotteryCode: string): Promise<Draw
   const rows = await query<DrawRow>(
     "lottery latest",
     { select: FULL_COLUMNS, lottery_code: `eq.${lotteryCode.toUpperCase()}`, order: "draw_date.desc", limit: "1" },
-    LIVE,
+    liveTtl(),
   );
   return rows[0] ? mapRow(rows[0]) : null;
 };
@@ -139,7 +145,7 @@ export const getRecentSummaries = async (limit = 14): Promise<Draw[]> =>
     await query<DrawRow>(
       "recent summaries",
       { select: SUMMARY_COLUMNS, order: "draw_date.desc,lottery_code.asc", limit: String(limit) },
-      LIVE,
+      liveTtl(),
     )
   ).map(mapRow);
 
@@ -170,3 +176,78 @@ export const hasFirstPrize = (draw: Draw | null | undefined): boolean => {
   const ticket = draw?.first?.ticket?.trim() ?? "";
   return ticket.length > 3 && !/^(pending|n\/a|nan)$/i.test(ticket);
 };
+
+/** Status the admin sets on a draw: "live" while numbers are being published, then "completed". */
+export type DrawStatus = "live" | "completed";
+
+interface DrawStatusRow {
+  lottery_code: string;
+  status: string;
+}
+
+/** Admin status of one lottery's draw on a date, or null when none is set. */
+export const getDrawStatus = async (date: string, lotteryCode: string): Promise<DrawStatus | null> => {
+  const rows = await query<DrawStatusRow>(
+    "draw status",
+    { select: "lottery_code,status", draw_date: `eq.${date}` },
+    liveTtl(),
+    "draw_status",
+  );
+  const status = rows.find(({ lottery_code }) => lottery_code?.toUpperCase() === lotteryCode.toUpperCase())?.status;
+  return status === "live" || status === "completed" ? status : null;
+};
+
+export interface PostponedDraw {
+  draw_date: string;
+  lottery_code: string;
+  /** "postponed" | "cancelled" | "no_draw" | "holiday" */
+  status: string;
+  reason: string;
+  rescheduled_date?: string | null;
+}
+
+/** A postponed / cancelled / holiday entry for one lottery on a date ("ALL" covers every lottery). */
+export const getPostponedDraw = async (date: string, lotteryCode: string): Promise<PostponedDraw | null> => {
+  const rows = await query<PostponedDraw>(
+    "postponed draws",
+    { select: "draw_date,lottery_code,status,reason,rescheduled_date", draw_date: `eq.${date}` },
+    liveTtl(),
+    "postponed_draws",
+  );
+  const code = lotteryCode.toUpperCase();
+  return rows.find(({ lottery_code }) => [code, "ALL"].includes(lottery_code?.toUpperCase())) ?? null;
+};
+
+export interface ScheduledBumper {
+  code: string;
+  name: string;
+  /** Announced draw date, YYYY-MM-DD. */
+  date: string;
+  /** Draw start, minutes since midnight IST. */
+  startMinutes: number;
+}
+
+/**
+ * Bumper draw dates announced by the department, as entered in the main site's admin
+ * (`lotteries.draw_date`). Each bumper keeps its latest announced date, past or upcoming.
+ */
+export const getScheduledBumpers = async (): Promise<ScheduledBumper[]> => {
+  const rows = await query<{ code: string; name: string; draw_date: string; draw_time?: string | null }>(
+    "bumper schedule",
+    { select: "code,name,draw_date,draw_time", is_bumper: "eq.true", draw_date: "not.is.null", order: "draw_date.asc" },
+    HOURLY,
+    "lotteries",
+  );
+  return rows
+    .filter(({ code, draw_date }) => Boolean(code && draw_date))
+    .map(({ code, name, draw_date, draw_time }) => ({
+      code: code.toUpperCase(),
+      name: getLotteryByCode(code)?.name ?? name,
+      date: draw_date,
+      startMinutes: parseDrawTime(draw_time, BUMPER_START_MINUTES),
+    }));
+};
+
+/** The bumper scheduled for a date, if any. On such a day it is drawn instead of the weekly lottery. */
+export const getBumperForDate = async (date: string): Promise<ScheduledBumper | null> =>
+  (await getScheduledBumpers()).find((bumper) => bumper.date === date) ?? null;

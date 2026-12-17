@@ -76,18 +76,51 @@ export const nextMonthStart = (month: string): string => {
   return mon === 12 ? `${year + 1}-01-01` : `${year}-${String(mon + 1).padStart(2, "0")}-01`;
 };
 
-/** Regular draws start at 3:00 PM IST and results finish publishing by about 4:30 PM. */
+/** Weekly draws start at 3:00 PM IST, bumper draws at 2:00 PM. Results finish by about 4:30 PM. */
 export const DRAW_START_MINUTES = 15 * 60;
+export const BUMPER_START_MINUTES = 14 * 60;
 export const DRAW_END_MINUTES = 17 * 60;
 export const DRAW_TIME_LABEL = "3:00 PM";
 
+/** Results only change between these times, so pages refresh quickly only inside this window. */
+export const LIVE_WINDOW_START_MINUTES = 13 * 60 + 55;
+export const LIVE_WINDOW_END_MINUTES = DRAW_END_MINUTES;
+
+export const isLiveWindow = (now: Date = new Date()): boolean => {
+  const minutes = getISTMinutes(now);
+  return minutes >= LIVE_WINDOW_START_MINUTES && minutes < LIVE_WINDOW_END_MINUTES;
+};
+
+/** "2:00 PM" → 840 (minutes since midnight). Anything unreadable gives `fallback`. */
+export const parseDrawTime = (value: string | null | undefined, fallback: number): number => {
+  const match = (value ?? "").trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return fallback;
+  const hours = (Number(match[1]) % 12) + (match[3].toUpperCase() === "PM" ? 12 : 0);
+  return hours * 60 + Number(match[2]);
+};
+
+/** 840 → "2:00 PM". */
+export const formatDrawTime = (minutes: number): string => {
+  const hours = Math.floor(minutes / 60);
+  return `${hours % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${hours >= 12 ? "PM" : "AM"}`;
+};
+
 export type DrawPhase = "before" | "live" | "after";
 
-export const getDrawPhase = (now: Date = new Date()): DrawPhase => {
+export const getDrawPhase = (now: Date = new Date(), startMinutes: number = DRAW_START_MINUTES): DrawPhase => {
   const minutes = getISTMinutes(now);
-  if (minutes < DRAW_START_MINUTES) return "before";
+  if (minutes < startMinutes) return "before";
   return minutes < DRAW_END_MINUTES ? "live" : "after";
 };
 
 /** First month with published results in the database. */
 export const FIRST_MONTH = "2025-11";
+
+const two = (value: number): string => String(value).padStart(2, "0");
+
+/** "2027-02-01T14:00:00+05:30": a draw's start as an ISO timestamp in India time. */
+export const drawStartIso = (date: string, startMinutes: number): string =>
+  `${date}T${two(Math.floor(startMinutes / 60))}:${two(startMinutes % 60)}:00+05:30`;
+
+/** Epoch milliseconds of a draw's start. */
+export const drawStartTimestamp = (date: string, startMinutes: number): number => Date.parse(drawStartIso(date, startMinutes));

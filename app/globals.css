@@ -909,3 +909,158 @@ h2 {
 .week-strip ol {
   grid-auto-columns: minmax(5.5rem, 1fr);
 }
+
+/* Live status ------------------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.75rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: var(--body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.badge-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-live {
+  color: #b42318;
+}
+
+.badge-live .badge-dot {
+  animation: badge-pulse 1.6s ease-in-out infinite;
+}
+
+.badge-completed {
+  color: #17663a;
+}
+
+.badge-postponed {
+  color: #8a5a00;
+}
+
+@keyframes badge-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-live .badge-dot {
+    animation: none;
+  }
+}
+
+.status-body > * + * {
+  margin-top: 0.5rem;
+}
+
+.status-extra {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+}
+
+.page-head .badge {
+  margin-top: 0.75rem;
+}
+
+.sched-date {
+  display: block;
+  font-weight: 400;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* Upcoming draws ---------------------------------------------------------- */
+
+.status-link {
+  display: inline-block;
+  font-weight: 700;
+}
+
+.countdown-days {
+  margin-right: 0.15em;
+}
+
+.upcoming {
+  text-align: center;
+}
+
+.upcoming h2 {
+  margin-bottom: 0.3em;
+}
+
+.upcoming .countdown {
+  display: block;
+  font-size: clamp(2.4rem, 9vw, 4rem);
+  line-height: 1.1;
+}
+
+.upcoming p {
+  max-width: 52ch;
+  margin: 0.9rem auto 0;
+}
+
+.next-bumper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1.1rem 1.3rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.next-bumper h2 {
+  margin-bottom: 0.25em;
+  font-size: 1.2rem;
+}
+
+.next-bumper p {
+  margin-bottom: 0.4rem;
+}
+
+.next-bumper .countdown {
+  color: var(--ink);
+}
+
+.hero .next-bumper {
+  max-width: 34rem;
+  margin: 1.5rem auto 0;
+}
+
+.status + .next-bumper {
+  margin-top: 1.25rem;
+}
+
+.lottery-cards .is-next a {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+
+.lc-next {
+  display: block;
+  margin-top: 0.35rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+a.sched-date {
+  color: inherit;
+  font-weight: 700;
+}
