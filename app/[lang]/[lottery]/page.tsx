@@ -10,8 +10,8 @@ import TicketForm from "@/components/TicketForm";
 import { FullResultLink } from "@/components/home/blocks";
 import { getLatestDrawForLottery, getLotteryHistory } from "@/lib/draws";
 import { formatDate, formatWeekday } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n/config";
-import { getLocale, initLocale } from "@/lib/i18n/locale";
+import { LOCALES } from "@/lib/i18n/config";
+import { initLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/t";
 import { ALL_LOTTERIES } from "@/lib/lotteries";
 import { getDayDraw, getUpcomingBumpers } from "@/lib/schedule";
@@ -71,9 +71,9 @@ const LotteryPage = async ({ params }: LotteryPageProps) => {
       />
       <header className="page-head">
         <h1>{title.split(" – ")[0]}</h1>
-        {/* The other-script name: Malayalam on the English page, English on translated pages. */}
-        <p className="lead" lang={getLocale() === DEFAULT_LOCALE ? "ml" : "en"}>
-          {getLocale() === DEFAULT_LOCALE ? lottery.nameMl : name}
+        {/* The Malayalam name under the English one. */}
+        <p className="lead" lang="ml">
+          {lottery.nameMl}
         </p>
       </header>
       <dl className="facts">

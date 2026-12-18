@@ -3,8 +3,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Link from "@/components/Link";
 import NextBumper from "@/components/NextBumper";
 import { formatDate } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE } from "@/lib/i18n/config";
-import { getLocale, initLocale } from "@/lib/i18n/locale";
+import { initLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/t";
 import { BUMPER_LOTTERIES, WEEKLY_LOTTERIES, type Lottery } from "@/lib/lotteries";
 import { getUpcomingBumpers } from "@/lib/schedule";
@@ -29,16 +28,15 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 };
 
 const Cards = ({ lotteries, announced = {} }: { lotteries: Lottery[]; announced?: Record<string, string> }) => {
-  const english = getLocale() === DEFAULT_LOCALE;
   return (
     <ul className="lottery-cards">
       {lotteries.map(({ code, name, nameMl, day, jackpot, ticketPrice }) => (
         <li key={code} className={announced[code] ? "is-next" : undefined}>
           <Link href={lotteryPath(code)}>
             <span className="lc-name">{t(name)}</span>
-            {/* The other-script name: Malayalam on the English page, English on translated pages. */}
-            <span className="lc-ml" lang={english ? "ml" : "en"}>
-              {english ? nameMl : name}
+            {/* The Malayalam name under the English one. */}
+            <span className="lc-ml" lang="ml">
+              {nameMl}
             </span>
             <span className="lc-meta">
               {t("{day}, first prize {jackpot}, ticket {price}", { day, jackpot, price: ticketPrice })}

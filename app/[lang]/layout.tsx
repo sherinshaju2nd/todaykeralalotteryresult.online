@@ -8,7 +8,6 @@ import { fontClasses } from "@/lib/fonts";
 import { LOCALES, LOCALE_META, isLocale } from "@/lib/i18n/config";
 import { getLocale, setRequestLocale } from "@/lib/i18n/locale";
 import { localizePath } from "@/lib/i18n/paths";
-import { getScriptFontClass } from "@/lib/i18n/scriptFonts";
 import { t } from "@/lib/i18n/t";
 import { WEEKLY_LOTTERIES } from "@/lib/lotteries";
 import { SITE_URL, lotteryPath, site } from "@/lib/site";
@@ -19,7 +18,7 @@ interface LayoutProps {
   params: Promise<{ lang: string }>;
 }
 
-/** One static copy of every page per language. */
+/** Pages render under the internal /en segment. */
 export const generateStaticParams = (): { lang: string }[] => LOCALES.map((lang) => ({ lang }));
 
 export const generateMetadata = async ({ params }: LayoutProps): Promise<Metadata> => {
@@ -51,7 +50,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-/** Internal path in the language of the page being rendered. */
+/** Internal page path. */
 const local = (href: string): string => localizePath(getLocale(), href);
 
 /** The lotteries as a standing side index, like the tabs of a register (sites with layout.sidebar). */
@@ -92,11 +91,11 @@ const BottomNav = () => (
 
 const RootLayout = async ({ children, params }: LayoutProps) => {
   const { lang } = await params;
-  // Only real languages get a page; anything else (a stray file-like path) is a 404.
+  // Only the internal /en segment renders; anything else (a stray file-like path) is a 404.
   if (!isLocale(lang)) notFound();
   const locale = setRequestLocale(lang);
   return (
-    <html lang={LOCALE_META[locale].hreflang} className={`${fontClasses} ${getScriptFontClass(locale)}`.trim()}>
+    <html lang={LOCALE_META[locale].hreflang} className={fontClasses}>
       <body>
         <a className="skip-link" href="#main">
           {t("Skip to content")}

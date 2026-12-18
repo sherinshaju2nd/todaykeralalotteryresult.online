@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { getAllDrawKeys } from "@/lib/draws";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_META } from "@/lib/i18n/config";
 import { ALL_LOTTERIES, getLotteryByCode } from "@/lib/lotteries";
 import { getUpcomingDraws } from "@/lib/schedule";
 import { absoluteUrl, lotteryPath } from "@/lib/site";
@@ -10,16 +9,10 @@ export const revalidate = 3600;
 
 const STATIC_PATHS = ["/yesterday", "/bumper", "/results", "/check-ticket", "/schedule", "/lotteries", "/about", "/contact", "/privacy-policy", "/terms", "/disclaimer"];
 
-type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> & { path: string };
+type Entry = Omit<MetadataRoute.Sitemap[number], "url"> & { path: string };
 
-/** One sitemap entry per page: the English URL, with every language version listed as an alternate. */
-const toSitemapEntry = ({ path, ...rest }: Entry): MetadataRoute.Sitemap[number] => ({
-  url: absoluteUrl(path, DEFAULT_LOCALE),
-  ...rest,
-  alternates: {
-    languages: Object.fromEntries(LOCALES.map((locale) => [LOCALE_META[locale].hreflang, absoluteUrl(path, locale)])),
-  },
-});
+/** One sitemap entry per page. */
+const toSitemapEntry = ({ path, ...rest }: Entry): MetadataRoute.Sitemap[number] => ({ url: absoluteUrl(path), ...rest });
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const today = getISTDate();

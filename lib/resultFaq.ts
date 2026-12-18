@@ -1,4 +1,4 @@
-/** Direct question-and-answer pairs for a published draw, built from that draw's own data, in the page language. */
+/** Direct question-and-answer pairs for a published draw, built from that draw's own data. */
 import { hasFirstPrize, type Draw } from "./draws";
 import { formatDate, formatWeekday } from "./i18n/format";
 import { t } from "./i18n/t";

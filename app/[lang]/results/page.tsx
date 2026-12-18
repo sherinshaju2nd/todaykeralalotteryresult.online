@@ -15,7 +15,7 @@ interface PageProps {
   params: Promise<{ lang: string }>;
 }
 
-/** "Kerala Jackpot Result Chart" in the page language (the chart title without a month). */
+/** "Kerala Jackpot Result Chart" (the chart title without a month). */
 const chartName = (): string => fillTemplate(site.seo.chartTitle, { month: "" }).split(" – ")[0].trim();
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {

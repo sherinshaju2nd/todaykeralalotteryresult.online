@@ -1,4 +1,4 @@
-/** Dates written in the page language. (lib/time.ts keeps the English versions for feeds and logs.) */
+/** Dates for display. (lib/time.ts keeps the English versions for feeds and logs.) */
 import { LOCALE_META } from "./config";
 import { getLocale } from "./locale";
 import { isValidDate, isValidMonth } from "@/lib/time";

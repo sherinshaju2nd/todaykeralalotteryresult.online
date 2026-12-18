@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n/t";
 import { absoluteUrl } from "@/lib/site";
 
 export interface Crumb {
-  /** Already in the page language. */
+  /** Display label. */
   label: string;
   path: string;
 }

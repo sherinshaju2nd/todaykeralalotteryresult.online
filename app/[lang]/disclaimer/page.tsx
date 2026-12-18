@@ -18,7 +18,6 @@ const DisclaimerPage = async ({ params }: PageProps) => {
   await initLocale(params);
   return (
   <InfoPage
-    englishOnly
     title="Disclaimer"
     path="/disclaimer"
     updated={LEGAL_UPDATED}

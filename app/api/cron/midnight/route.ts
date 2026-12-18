@@ -1,8 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n/config";
-import { localizePath } from "@/lib/i18n/paths";
+import { DEFAULT_LOCALE } from "@/lib/i18n/config";
 import { pingFeedHub, submitToIndexNow, type PingResult } from "@/lib/indexNow";
 import { getDayDraw, getUpcomingBumpers } from "@/lib/schedule";
 import { absoluteUrl, lotteryPath } from "@/lib/site";
@@ -13,7 +12,7 @@ import { addDays, getISTDate } from "@/lib/time";
  * - shortly after midnight IST ("run=midnight"): the homepage title, description and structured
  *   data carry today's date and today's draw. Pages are cached, so without this the first visitor
  *   after midnight (often a search engine) would be handed yesterday's copy. This marks the
- *   day-dependent pages stale in every language, requests them so the new day is cached, then
+ *   day-dependent pages stale, requests them so the new day is cached, then
  *   tells search engines.
  * - after the draw ("run=result"): the same, so the finished result is what gets crawled.
  *
@@ -74,9 +73,9 @@ export const GET = async (req: NextRequest): Promise<NextResponse> => {
   ];
   const filePaths = ["/sitemap.xml", "/feed.xml"];
 
-  // Pages are stored per language under /{locale}/... (English as /en/... internally).
+  // Pages are stored under /en/... internally.
   const cachePaths = [
-    ...LOCALES.flatMap((locale) => pagePaths.map((path) => `/${locale}${path === "/" ? "" : path}`)),
+    ...pagePaths.map((path) => `/${DEFAULT_LOCALE}${path === "/" ? "" : path}`),
     ...filePaths,
   ];
   const revalidated = cachePaths.filter((path) => {
@@ -90,17 +89,9 @@ export const GET = async (req: NextRequest): Promise<NextResponse> => {
   });
 
   // Requested on this deployment's own address so it works before the domain is connected.
-  // English pages plus every language's homepage and yesterday page (the ones that carry the date
-  // in their title); the rest rebuild on their first visit. Two passes: the first renders the new
-  // day, the second confirms the cached copy.
+  // Two passes: the first renders the new day, the second confirms the cached copy.
   const origin = req.nextUrl.origin;
-  const warmPaths = [
-    ...pagePaths,
-    ...filePaths,
-    ...LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).flatMap((locale) =>
-      ["/", "/yesterday"].map((path) => localizePath(locale, path)),
-    ),
-  ];
+  const warmPaths = [...pagePaths, ...filePaths];
   const urls = warmPaths.map((path) => `${origin}${path === "/" ? "" : path}`);
   const firstPass = await Promise.all(urls.map(warm));
   await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -109,7 +100,7 @@ export const GET = async (req: NextRequest): Promise<NextResponse> => {
 
   // Search engines are told only once the fresh pages are really being served.
   const skipped: PingResult = { success: false, error: "skipped: homepage not refreshed", count: 0 };
-  const notifyUrls = LOCALES.flatMap((locale) => pagePaths.map((path) => absoluteUrl(path, locale)));
+  const notifyUrls = pagePaths.map((path) => absoluteUrl(path));
   const [indexNow, feedHub] = homeOk ? await Promise.all([submitToIndexNow(notifyUrls), pingFeedHub()]) : [skipped, skipped];
 
   const summary = `[daily-refresh] run=${run} ${today} (${lottery.name}): ${revalidated.length} paths, homepage ${homeOk ? "OK" : "FAILED"}, IndexNow ${indexNow.status ?? indexNow.error}, feed hub ${feedHub.status ?? feedHub.error}`;

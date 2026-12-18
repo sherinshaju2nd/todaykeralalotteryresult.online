@@ -17,7 +17,6 @@ const PrivacyPage = async ({ params }: PageProps) => {
   await initLocale(params);
   return (
   <InfoPage
-    englishOnly
     title="Privacy policy"
     path="/privacy-policy"
     updated={LEGAL_UPDATED}

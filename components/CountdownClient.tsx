@@ -14,7 +14,7 @@ export interface CountdownLabels {
   days: string;
 }
 
-/** Browser half of the countdown. Text arrives already translated from the server component. */
+/** Browser half of the countdown. Text arrives from the server component. */
 const CountdownClient = ({
   startMinutes = DRAW_START_MINUTES,
   date,

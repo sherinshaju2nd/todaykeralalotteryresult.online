@@ -22,7 +22,7 @@ interface PageProps {
   params: Promise<{ lang: string }>;
 }
 
-/** Call after the page language is set: the dates are written in it. */
+/** Call after the page locale is set (initLocale). */
 const load = () => {
   const date = addDays(getISTDate(), -1);
   const values = { date: formatDate(date), numeric: formatNumericDate(date), weekday: formatWeekday(date) };

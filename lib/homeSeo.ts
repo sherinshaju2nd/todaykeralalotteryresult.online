@@ -1,5 +1,5 @@
 /**
- * The homepage's title, description and Event data for today, in the page language. They change
+ * The homepage's title, description and Event data for today. They change
  * with the day and with the state of the draw (before / result out / no draw), so the homepage
  * answers dated searches such as "kerala lottery result 17.12.2026" and "karunya plus KN-654 result".
  */

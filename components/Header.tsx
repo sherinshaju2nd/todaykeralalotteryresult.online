@@ -1,4 +1,3 @@
-import LanguageSwitcher from "./LanguageSwitcher";
 import Logo from "./Logo";
 import MenuButton from "./MenuButton";
 import NavLink from "./NavLink";
@@ -7,7 +6,7 @@ import { localizePath } from "@/lib/i18n/paths";
 import { t } from "@/lib/i18n/t";
 import { site } from "@/lib/site";
 
-/** Main navigation. Labels are English source text; they are translated where they are shown. */
+/** Main navigation. */
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/yesterday", label: "Yesterday" },
@@ -22,7 +21,7 @@ export const NAV_LINKS = [
 const NAV_ID = "site-nav";
 
 /**
- * Site header. Phones get a slim bar that stays on screen (logo, language, menu button) with the
+ * Site header. Phones get a slim bar that stays on screen (logo, menu button) with the
  * links in a drop-down panel; wider screens show the links in a row. The notice sits above the
  * header so it scrolls away instead of staying with the bar.
  */
@@ -44,7 +43,6 @@ const Header = () => (
           ))}
         </nav>
         <div className="header-tools">
-          <LanguageSwitcher current={getLocale()} label={t("Language")} />
           <MenuButton controls={NAV_ID} labels={{ open: t("Menu"), close: t("Close menu") }} />
         </div>
       </div>

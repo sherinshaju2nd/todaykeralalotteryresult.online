@@ -1,7 +1,7 @@
 /** Site settings plus the URL and SEO helpers built on them. Server only. */
 import type { Metadata } from "next";
 import { site } from "@/sites/config";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_META, type Locale } from "./i18n/config";
+import { LOCALE_META, type Locale } from "./i18n/config";
 import { getLocale } from "./i18n/locale";
 import { localizePath } from "./i18n/paths";
 import { t } from "./i18n/t";
@@ -30,10 +30,7 @@ export const OPERATOR = [process.env.OPERATOR_NAME, process.env.OPERATOR_LOCATIO
 /** Date the terms, privacy policy and disclaimer were last changed (YYYY-MM-DD). */
 export const LEGAL_UPDATED = "2026-12-17";
 
-/**
- * Full URL of a page in a language (the page's own language by default): "/yesterday" on a
- * Malayalam page gives https://www.<domain>/ml/yesterday. Files such as images are never prefixed.
- */
+/** Full URL of a page: "/yesterday" gives https://www.<domain>/yesterday. */
 export const absoluteUrl = (path = "/", locale: Locale = getLocale()): string => {
   const localized = localizePath(locale, path);
   return `${SITE_URL}${localized === "/" ? "" : localized}`;
@@ -54,23 +51,16 @@ export const lotteryFromSegment = (segment: string): Lottery | undefined => {
   return ALL_LOTTERIES.find((lottery) => lottery.slug === slug);
 };
 
-/**
- * Fills a wording template from sites/config.ts in the page language: the template is translated,
- * then {placeholders} are filled (lottery names and other known words are translated too).
- */
+/** Fills a wording template from sites/config.ts ({placeholders} are filled). */
 export const fillTemplate = (template: string, values: Record<string, string>): string =>
   t(template, values).replace(/\s{2,}/g, " ").trim();
 
 /** <link rel="alternate"> to the results feed, added to every page. */
 export const FEED_ALTERNATE = { "application/rss+xml": `${SITE_URL}/feed.xml` };
 
-/** Canonical URL, the same page in every language (hreflang) and the feed link. */
-export const languageAlternates = (path: string) => ({
+/** Canonical URL and the feed link. */
+export const pageAlternates = (path: string) => ({
   canonical: absoluteUrl(path),
-  languages: {
-    ...Object.fromEntries(LOCALES.map((locale) => [LOCALE_META[locale].hreflang, absoluteUrl(path, locale)])),
-    "x-default": absoluteUrl(path, DEFAULT_LOCALE),
-  },
   types: FEED_ALTERNATE,
 });
 
@@ -96,7 +86,7 @@ export const pageMetadata = ({
 }: PageMetaInput): Metadata => ({
   title: absoluteTitle ? { absolute: title } : title,
   description,
-  alternates: languageAlternates(path),
+  alternates: pageAlternates(path),
   // Only set when a page must stay out of the index; otherwise the site-wide rule applies.
   ...(noindex ? { robots: { index: false, follow: true } } : {}),
   openGraph: {

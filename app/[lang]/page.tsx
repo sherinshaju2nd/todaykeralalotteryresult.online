@@ -9,7 +9,7 @@ import { getHomeSeo } from "@/lib/homeSeo";
 import { LOCALE_META } from "@/lib/i18n/config";
 import { getLocale, initLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/t";
-import { SITE_URL, absoluteUrl, languageAlternates, site } from "@/lib/site";
+import { SITE_URL, absoluteUrl, pageAlternates, site } from "@/lib/site";
 
 // The page itself is rebuilt often; how often the database is actually read is set in lib/draws.ts.
 export const revalidate = 20;
@@ -25,7 +25,7 @@ export const generateMetadata = async ({ params }: HomeProps): Promise<Metadata>
   return {
     title: { absolute: title },
     description,
-    alternates: languageAlternates("/"),
+    alternates: pageAlternates("/"),
     openGraph: { title, description, url: absoluteUrl("/") },
     twitter: { title, description },
   };

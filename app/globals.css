@@ -13,9 +13,8 @@
   --accent: #aa0000;
   --radius: 8px;
   --measure: 60rem;
-  /* --font-script is the page language's own script font (set only on translated pages). */
-  --display: var(--font-display), var(--font-script, serif), Georgia, serif;
-  --body: var(--font-body), var(--font-script, sans-serif), system-ui, sans-serif;
+  --display: var(--font-display), Georgia, serif;
+  --body: var(--font-body), system-ui, sans-serif;
 }
 
 *,
@@ -1130,75 +1129,6 @@ a.sched-date {
   font-weight: 700;
 }
 
-/* Languages --------------------------------------------------------------- */
-
-/* Indic scripts have tall marks above and below the line: give them more room. */
-html:not([lang="en"]) body {
-  line-height: 1.75;
-}
-
-html:not([lang="en"]) h1,
-html:not([lang="en"]) h2,
-html:not([lang="en"]) h3 {
-  line-height: 1.4;
-  letter-spacing: 0;
-  font-style: normal;
-}
-
-.lang-switch {
-  position: relative;
-  font-family: var(--body);
-  font-size: 0.95rem;
-}
-
-.lang-switch summary {
-  cursor: pointer;
-  padding: 0.3rem 0.75rem;
-  border: 1.5px solid currentColor;
-  border-radius: 999px;
-  list-style: none;
-  white-space: nowrap;
-}
-
-.lang-switch summary::-webkit-details-marker {
-  display: none;
-}
-
-.lang-switch summary::after {
-  content: " ▾";
-}
-
-.lang-switch ul {
-  position: absolute;
-  right: 0;
-  z-index: 15;
-  min-width: 9rem;
-  margin-top: 0.4rem;
-  padding: 0.35rem;
-  background: #ffffff;
-  color: #14213d;
-  border: 1px solid #c9d0dc;
-  border-radius: 10px;
-  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.45);
-}
-
-.lang-switch a {
-  display: block;
-  padding: 0.4rem 0.7rem;
-  border-radius: 6px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.lang-switch a:hover,
-.lang-switch a[aria-current] {
-  background: #eef1f6;
-}
-
-.lang-switch a[aria-current] {
-  font-weight: 700;
-}
-
 /* ==========================================================================
    Motion and interaction (shared by every theme)
    Generic rules sit in :where() so a theme's own rule always wins.
@@ -1206,7 +1136,7 @@ html:not([lang="en"]) h3 {
 
 /* Hover and press feedback ------------------------------------------------- */
 
-:where(.btn, .chip-links a, .lottery-cards a, .result-list a, .site-nav a, .sidebar li a, .week-strip a, .bottom-nav a, .lang-switch summary, .finder-clear) {
+:where(.btn, .chip-links a, .lottery-cards a, .result-list a, .site-nav a, .sidebar li a, .week-strip a, .bottom-nav a, .finder-clear) {
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
@@ -1245,7 +1175,7 @@ html:not([lang="en"]) h3 {
 
 /* Navbar ---------------------------------------------------------------------
    Phones: a slim bar that stays on screen, links in a drop-down panel.
-   Tablets: logo and language on one row, links on the next.
+   Tablets: logo and menu on one row, links on the next.
    Wide screens: everything on one row. */
 
 .header-inner {
@@ -1424,10 +1354,6 @@ html:not([lang="en"]) h3 {
       display: none;
     }
   }
-}
-
-.lang-switch[open] ul {
-  animation: menu-in 0.16s ease-out;
 }
 
 @keyframes menu-in {

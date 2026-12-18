@@ -8,8 +8,7 @@ import { splitLocale } from "@/lib/i18n/paths";
 const trimSlash = (path: string): string => path.replace(/\/+$/, "") || "/";
 
 /**
- * Navigation link that marks itself as the current page (aria-current). `href` is already in
- * the page language.
+ * Navigation link that marks itself as the current page (aria-current).
  * The current page is read in the browser after load: English URLs are rewritten on the server,
  * so the server-side path would not match what the visitor sees.
  */

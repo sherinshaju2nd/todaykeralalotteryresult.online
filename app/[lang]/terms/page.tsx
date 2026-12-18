@@ -18,7 +18,6 @@ const TermsPage = async ({ params }: PageProps) => {
   await initLocale(params);
   return (
   <InfoPage
-    englishOnly
     title="Terms and conditions"
     path="/terms"
     updated={LEGAL_UPDATED}

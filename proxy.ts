@@ -1,26 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE } from "@/lib/i18n/config";
-import { splitLocale } from "@/lib/i18n/paths";
+import { DEFAULT_LOCALE, REMOVED_LOCALES } from "@/lib/i18n/config";
 
 /**
- * Every page is rendered by app/[lang]/... English URLs carry no prefix, so they are rewritten
- * to /en/... internally; /ml/..., /ta/... and the other languages pass straight through.
+ * Every page is rendered by app/[lang]/... and public URLs carry no prefix, so they are rewritten
+ * to /en/... internally. The site is English only: /en/... and the old language prefixes
+ * (/ml/..., /ta/..., /hi/..., /te/..., /kn/..., /bn/...) 308-redirect to the unprefixed URL.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  const [, first = "", ...rest] = pathname.split("/");
 
-  // English lives at the root: /en/... would duplicate it, so it redirects to the unprefixed URL.
-  if (pathname === `/${DEFAULT_LOCALE}` || pathname.startsWith(`/${DEFAULT_LOCALE}/`)) {
-    const target = new URL(pathname.slice(DEFAULT_LOCALE.length + 1) || "/", request.url);
+  if (first === DEFAULT_LOCALE || (REMOVED_LOCALES as readonly string[]).includes(first)) {
+    const target = new URL(`/${rest.join("/")}`, request.url);
     target.search = search;
     return NextResponse.redirect(target, 308);
   }
 
-  const { locale, path } = splitLocale(pathname);
-  if (locale !== DEFAULT_LOCALE) return NextResponse.next();
-
   const target = request.nextUrl.clone();
-  target.pathname = path === "/" ? `/${DEFAULT_LOCALE}` : `/${DEFAULT_LOCALE}${path}`;
+  target.pathname = pathname === "/" ? `/${DEFAULT_LOCALE}` : `/${DEFAULT_LOCALE}${pathname}`;
   return NextResponse.rewrite(target);
 }
 

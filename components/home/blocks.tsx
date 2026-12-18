@@ -109,7 +109,7 @@ export const AboutBlock = () => (
   </section>
 );
 
-/** The site's own homepage questions, in the page language (also used for the FAQ structured data). */
+/** The site's own homepage questions (also used for the FAQ structured data). */
 export const getHomeFaq = (): FaqItem[] => site.home.faq.map(({ q, a }) => ({ q: t(q), a: t(a) }));
 
 export const HomeFaq = () => <Faq heading={t(site.home.faqHeading)} items={getHomeFaq()} />;

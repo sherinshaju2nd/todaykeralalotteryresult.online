@@ -1,7 +1,5 @@
 import Breadcrumbs from "./Breadcrumbs";
 import { formatDate } from "@/lib/i18n/format";
-import { DEFAULT_LOCALE } from "@/lib/i18n/config";
-import { getLocale } from "@/lib/i18n/locale";
 import { t, type Vars } from "@/lib/i18n/t";
 
 export interface InfoSection {
@@ -17,10 +15,9 @@ export interface InfoSection {
 
 /**
  * Shared shell of the plain text pages (about, contact, privacy, terms, disclaimer).
- * Every heading, paragraph and list item is English source text and is translated here, with
+ * Headings, paragraphs and list items are filled here, with
  * `vars` filling placeholders such as {site}. `numbered` numbers the section headings, as legal
- * documents do; `updated` prints the "last updated" date; `englishOnly` adds a notice on other
- * languages' pages when the text is deliberately kept in English.
+ * documents do; `updated` prints the "last updated" date.
  */
 const InfoPage = ({
   title,
@@ -29,7 +26,6 @@ const InfoPage = ({
   vars,
   updated,
   numbered = false,
-  englishOnly = false,
   closing,
   children,
 }: {
@@ -40,7 +36,6 @@ const InfoPage = ({
   /** YYYY-MM-DD */
   updated?: string;
   numbered?: boolean;
-  englishOnly?: boolean;
   closing?: string;
   children?: React.ReactNode;
 }) => {
@@ -51,18 +46,13 @@ const InfoPage = ({
       <Breadcrumbs items={[{ label: text(title), path }]} />
       <article className="prose">
         <h1>{text(title)}</h1>
-        {englishOnly && getLocale() !== DEFAULT_LOCALE ? (
-          <p className="legal-note" role="note">
-            {t("This page is available in English only. The English text is the one that applies.")}
-          </p>
-        ) : null}
         {updated ? (
           <p className="legal-updated">
             {t("Last updated:")} <time dateTime={updated}>{formatDate(updated)}</time>
           </p>
         ) : null}
         {sections.map(({ heading, paragraphs = [], list = [], after = [], note }, index) => (
-          <section key={heading ?? index} lang={englishOnly ? "en" : undefined}>
+          <section key={heading ?? index}>
             {heading ? (
               <h2>
                 {numbered ? `${headed.findIndex((section) => section.heading === heading) + 1}. ` : ""}

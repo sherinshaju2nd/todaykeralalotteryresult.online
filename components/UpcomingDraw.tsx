@@ -19,7 +19,7 @@ export interface UpcomingDrawInfo extends DatedDraw {
 
 /**
  * Values for the {placeholders} in upcoming-draw wording. `lottery` and `jackpot` are English
- * source text (t() translates them when filling); dates are already in the page language.
+ * text (t() fills their placeholders).
  */
 export const upcomingValues = ({ lottery, date, startMinutes, expectedCode }: UpcomingDrawInfo): Record<string, string> => ({
   lottery: lottery.name,

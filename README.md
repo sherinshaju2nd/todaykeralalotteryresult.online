@@ -16,17 +16,11 @@ npm run dev      # http://localhost:3104
 
 `.env.local` needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
-## Languages
+## Language
 
-English is served at the root; Malayalam, Tamil, Hindi, Telugu, Kannada and Bengali live under
-`/ml`, `/ta`, `/hi`, `/te`, `/kn` and `/bn` with the same page addresses. `proxy.ts` routes
-both to `app/[lang]/...`.
-
-- Text is translated by its English source: `t("Check ticket")` in the code, with the translation
-  in `lib/i18n/dictionaries/<language>.json` (shared wording) or `sites/i18n/<language>.json`
-  (this site's own wording from `sites/config.ts`). A missing entry shows the English text.
-- `node scripts/extract-strings.mjs` lists every text that needs a translation.
-- The terms, privacy policy and disclaimer are kept in English on every language, with a notice.
+The site is English only. `proxy.ts` rewrites every page to `app/[lang]/...` (internally `/en`) and
+308-redirects `/en/...` and the old language prefixes (`/ml`, `/ta`, `/hi`, `/te`, `/kn`, `/bn`) to
+the English URL. `t("Text {name}", { name })` fills placeholders in page text.
 
 ## Live updates
 

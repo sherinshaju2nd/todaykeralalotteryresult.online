@@ -7,7 +7,7 @@ export interface FinderLabels {
   title: string;
   hint: string;
   none: string;
-  /** "{count} matching number" / "{count} matching numbers", already translated. */
+  /** "{count} matching number" / "{count} matching numbers". */
   one: string;
   many: string;
   clear: string;
