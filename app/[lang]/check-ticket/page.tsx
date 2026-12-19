@@ -21,7 +21,7 @@ export const generateMetadata = async ({ params }: CheckPageProps): Promise<Meta
   await initLocale(params);
   return pageMetadata({
     title: t("Check a Kerala lottery ticket number"),
-    description: t("Enter a Kerala lottery ticket number on {site} to compare it with the winning numbers of recent draws.", {
+    description: t("Type a Kerala lottery ticket number on {site} and compare it with the winning numbers of recent draws.", {
       site: site.name,
     }),
     path: "/check-ticket",
@@ -43,7 +43,7 @@ const CheckTicketPage = async ({ params, searchParams }: CheckPageProps) => {
       <header className="page-head">
         <h1>{t("Check a ticket number")}</h1>
         <p className="lead">
-          {t("We compare your number with the last {count} draws. Enter the series and six digits to include the top prizes.", {
+          {t("We check your number against the last {count} draws. Type the series and all six digits if you also want the top prizes checked.", {
             count: DRAWS_CHECKED,
           })}
         </p>
@@ -54,13 +54,13 @@ const CheckTicketPage = async ({ params, searchParams }: CheckPageProps) => {
 
       {raw && !input.valid && (
         <p className="alert" role="alert">
-          {t("That does not look like a ticket number. Use two letters and six digits (DN 814011), or the last four digits.")}
+          {t("This doesn't look like a ticket number. Enter two letters and six digits (DN 814011), or just the last four digits.")}
         </p>
       )}
 
       {raw && input.valid && draws.length === 0 && (
         <p className="alert" role="alert">
-          {t("Results could not be loaded, so the ticket was not checked. Please try again in a moment.")}
+          {t("The results did not load, so your ticket could not be checked. Please try again shortly.")}
         </p>
       )}
 
@@ -76,8 +76,8 @@ const CheckTicketPage = async ({ params, searchParams }: CheckPageProps) => {
           </h2>
           {matches.length === 0 ? (
             <p className="empty">
-              {t("This number is not among the winning numbers of the last {count} draws.", { count: draws.length })}
-              {input.hasSeries ? "" : ` ${t("Only the lower tiers were checked; add the series letters to check the top prizes.")}`}
+              {t("This number does not appear in the winning numbers of the last {count} draws.", { count: draws.length })}
+              {input.hasSeries ? "" : ` ${t("Only the lower prizes were checked. Add the series letters to include the top prizes too.")}`}
             </p>
           ) : (
             <ul className="match-list">
@@ -95,7 +95,7 @@ const CheckTicketPage = async ({ params, searchParams }: CheckPageProps) => {
                   </p>
                   {seriesUnchecked && (
                     <p className="match-note">
-                      {t("Only the digits were compared. This prize needs the series letters to match too.")}
+                      {t("Only the digits were checked. For this prize the series letters must match as well.")}
                     </p>
                   )}
                 </li>
@@ -103,21 +103,21 @@ const CheckTicketPage = async ({ params, searchParams }: CheckPageProps) => {
             </ul>
           )}
           <p className="match-note">
-            {t("A match only counts if your ticket is for that lottery and that draw date. Confirm with the Gazette result before you claim.")}
+            {t("A match counts only when your ticket belongs to that lottery and that draw date. Check the Gazette result before you make a claim.")}
           </p>
         </section>
       )}
 
       <section className="prose" aria-labelledby="how-heading">
-        <h2 id="how-heading">{t("How the Kerala lottery ticket check works")}</h2>
+        <h2 id="how-heading">{t("How the ticket check on this site works")}</h2>
         <p>
           {t(
-            "A Kerala lottery ticket number has a two-letter series and six digits, for example DN 814011. The 1st, 2nd and 3rd prizes and the consolation prize are won only by the exact ticket, so enter the series and all six digits to check them.",
+            "Every Kerala lottery ticket number is a two-letter series followed by six digits, such as DN 814011. Only the exact ticket wins the 1st, 2nd and 3rd prizes or the consolation prize, so type the series and all six digits to check those.",
           )}
         </p>
         <p>
           {t(
-            "From the 4th prize down, the result lists four-digit numbers. Any ticket of that lottery ending in those four digits wins, whatever its series. The checker compares your number with every prize tier of the last {count} draws and lists each possible prize with its draw date.",
+            "From the 4th prize downwards, the result shows four-digit numbers, and any ticket of that lottery ending in those digits wins, in any series. The checker matches your number against every prize tier of the last {count} draws and lists each possible prize with its draw date.",
             { count: DRAWS_CHECKED },
           )}
         </p>

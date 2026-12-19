@@ -24,7 +24,7 @@ export const FirstPrize = ({ draw }: { draw: Draw }) => {
         {tier.amount ? <span className="first-amount"> {tier.amount}</span> : null}
       </p>
       <p className="first-number">{draw.first.ticket}</p>
-      {place ? <p className="first-place">{t("Ticket sold in {place}", { place })}</p> : null}
+      {place ? <p className="first-place">{t("Sold at {place}", { place })}</p> : null}
     </div>
   );
 };
@@ -51,7 +51,7 @@ const ResultTools = ({ draw }: { draw: Draw }) => (
       firstTicket={hasFirstPrize(draw) ? draw.first.ticket : undefined}
       labels={{
         title: t("Find your number in this result"),
-        hint: t("Type the last four digits or the full ticket number."),
+        hint: t("Enter the full ticket number, or just its last four digits."),
         none: t("Not among the numbers on this page."),
         one: t("{count} matching number"),
         many: t("{count} matching numbers"),
@@ -62,7 +62,7 @@ const ResultTools = ({ draw }: { draw: Draw }) => (
       labels={{
         share: t("Share this result"),
         copied: t("Link copied"),
-        failed: t("Sharing did not work. Copy the address from the browser bar."),
+        failed: t("Could not share. Please copy the address from your browser bar."),
       }}
     />
   </div>
@@ -74,7 +74,7 @@ export const PrizeTiers = ({ draw, layout = "blocks" }: { draw: Draw; layout?: "
   if (tiers.length === 0) {
     return (
       <p className="empty">
-        {t("The other prize tiers have not been published yet. They are added as the draw goes on.")}
+        {t("The other prize tiers are not out yet. They appear here as the draw goes on.")}
       </p>
     );
   }

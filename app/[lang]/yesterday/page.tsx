@@ -70,7 +70,7 @@ const YesterdayPage = async ({ params }: PageProps) => {
           </div>
         ) : (
           <p className="empty">
-            {t("No result was published for {date}. The most recent results are listed below.", { date: values.date })}
+            {t("There is no result for {date}. The latest results are below.", { date: values.date })}
           </p>
         )
       ) : (

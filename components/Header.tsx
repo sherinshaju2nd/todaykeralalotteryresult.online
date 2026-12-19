@@ -29,7 +29,7 @@ const Header = () => (
   <>
     {site.layout.notice ? (
       <p className="site-notice">
-        {t("Independent website. Not the official site of the Kerala State Lotteries Department.")}
+        {t("This is an independent website. The Kerala State Lotteries Department's official site is a different one.")}
       </p>
     ) : null}
     <header className="site-header">

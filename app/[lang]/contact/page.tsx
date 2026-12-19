@@ -13,7 +13,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   await initLocale(params);
   return pageMetadata({
     title: t("Contact {site}", { site: site.name }),
-    description: t("Report a wrong number, ask a question or send feedback to {site}. For prize claims, contact the Kerala State Lotteries offices.", {
+    description: t("Ask {site} a question, report a wrong number or send feedback. Prize claims go to the Kerala State Lotteries offices.", {
       site: site.name,
     }),
     path: "/contact",
@@ -32,45 +32,45 @@ const ContactPage = async ({ params }: PageProps) => {
       sections={[
         {
           paragraphs: [
-            m("Have feedback, found a wrong number, or noticed something on {site} that does not work? Write to us and we will look into it."),
+            m("Found a wrong result number, a part of {site} that isn't working, or have a suggestion? Send us a message and we'll look into it."),
           ],
         },
         {
           heading: m("Corrections"),
-          paragraphs: [m("If a result on this website differs from the official result, tell us:")],
+          paragraphs: [m("If a result here does not match the official result, please tell us:")],
           list: [
-            m("the lottery name and draw number (for example Karunya Plus KN-654);"),
+            m("which lottery it was and the draw number (Karunya Plus KN-654, for example);"),
             m("the draw date;"),
-            m("the number that is wrong and what it should be."),
+            m("which number is wrong and the correct number."),
           ],
-          after: [m("We check correction requests against the official result and fix confirmed mistakes as quickly as we can.")],
+          after: [m("Each correction request is checked against the official result, and confirmed mistakes are fixed as fast as we can.")],
         },
         {
           heading: m("Response time"),
           paragraphs: [
-            m("We read every message and normally reply within two working days. Messages sent during the daily draw can take longer."),
+            m("Every message is read, and we usually answer within two working days. A message sent during the daily draw may take a little longer."),
           ],
         },
         {
           heading: m("What we cannot help with"),
           list: [
-            m("Paying, verifying or processing a prize: we have no role in prize claims."),
-            m("Buying or selling lottery tickets: we do not sell tickets, and Kerala lottery tickets are not sold online."),
-            m("Predictions or lucky numbers: we do not provide them."),
+            m("Paying, verifying or processing a prize: prize claims are not handled by us."),
+            m("Buying or selling tickets: we sell none, and Kerala lottery tickets are not sold online at all."),
+            m("Predictions or lucky numbers: we never give them."),
           ],
         },
         {
           heading: m("Prize claims and official enquiries"),
           paragraphs: [
-            m("For a prize claim, contact an authorised lottery agent, your District Lottery Office, or the Directorate of Kerala State Lotteries, Vikas Bhavan, Thiruvananthapuram. Official notices and results are published by the department on its own website and in the Kerala Government Gazette."),
+            m("Prize claims are handled by authorised lottery agents, District Lottery Offices and the Directorate of Kerala State Lotteries at Vikas Bhavan, Thiruvananthapuram. Official notices and results come from the department itself, on its website and in the Kerala Government Gazette."),
           ],
         },
         {
           heading: m("About this website"),
           paragraphs: [
             OPERATOR
-              ? m("{site} is an independent information website, run by {operator}. It is not affiliated with the Government of Kerala or the Directorate of Kerala State Lotteries.")
-              : m("{site} is an independent information website. It is not affiliated with the Government of Kerala or the Directorate of Kerala State Lotteries."),
+              ? m("{site} is an independent information website run by {operator}. It has no affiliation with the Government of Kerala or the Directorate of Kerala State Lotteries.")
+              : m("{site} is an independent information website, with no affiliation to the Government of Kerala or the Directorate of Kerala State Lotteries."),
           ],
         },
       ]}

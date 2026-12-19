@@ -101,7 +101,7 @@ const todayRows = (draw: Draw | null, reference: Draw | null, lottery: Lottery, 
 
 const BUMPER_SEASON: ReadonlyArray<{ name: string; when: string; why: string; latest: string }> = [
   { name: "Christmas-New Year Bumper", when: "January–February", why: "Christmas and the New Year", latest: "2026-27 (BR-113): ₹25 crore top prize, drawn 1 February 2027" },
-  { name: "Summer Bumper", when: "March", why: "the summer school break", latest: "Check the department's notice for this year's edition" },
+  { name: "Summer Bumper", when: "March", why: "the summer school break", latest: "See this year's notice from the department" },
   { name: "Vishu Bumper", when: "April–May", why: "Vishu, the Malayalam New Year", latest: "2026 (BR-109): ₹12 crore top prize, drawn 23 May 2026" },
   { name: "Monsoon Bumper", when: "June–July", why: "the monsoon months", latest: "2026 (BR-110): ₹10 crore top prize" },
   { name: "Thiruvonam (Onam) Bumper", when: "September–early October", why: "Onam, Kerala's harvest festival", latest: "2026: ₹30 crore top prize, drawn 26 September 2026" },
@@ -251,7 +251,7 @@ const TodayGuide = ({ data }: { data: HomeData }) => {
           </div>
           <div>
             <dt>{t("Held at")}</dt>
-            <dd>{t("Gorky Bhavan, near Bakery Junction, Thiruvananthapuram")}</dd>
+            <dd>{t("Gorky Bhavan, Bakery Junction, Thiruvananthapuram")}</dd>
           </div>
           <div>
             <dt>{t("Ticket")}</dt>

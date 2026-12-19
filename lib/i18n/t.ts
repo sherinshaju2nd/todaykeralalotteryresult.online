@@ -1,5 +1,5 @@
 /**
- * Page text helpers. The site is English only: `t("Ticket sold in {place}", { place })` returns
+ * Page text helpers. The site is English only: `t("Sold at {place}", { place })` returns
  * the English text with its {placeholders} filled.
  */
 export type Vars = Record<string, string | number | undefined>;

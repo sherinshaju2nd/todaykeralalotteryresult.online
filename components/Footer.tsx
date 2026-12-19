@@ -29,7 +29,7 @@ const Footer = () => (
         <p className="footer-name">{site.name}</p>
         <p className="footer-note">
           {t(
-            "Independent results website. Not affiliated with the Government of Kerala or the Directorate of Kerala State Lotteries. We do not sell lottery tickets. Check every number against the Kerala Government Gazette before making a claim.",
+            "Today Kerala Lottery Result is an independent website, unconnected to the Government of Kerala or the Directorate of Kerala State Lotteries, and it sells no tickets. Match every number with the Kerala Government Gazette before you claim.",
           )}
         </p>
       </div>
@@ -55,7 +55,7 @@ const Footer = () => (
       </nav>
     </div>
     <p className="wrap footer-base">
-      © {new Date().getFullYear()} {site.domain}. {t("Lottery play is for adults aged 18 and over. Play responsibly.")}
+      © {new Date().getFullYear()} {site.domain}. {t("Only adults (18+) may play the lottery. Play with care.")}
     </p>
   </footer>
 );

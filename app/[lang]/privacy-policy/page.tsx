@@ -10,7 +10,7 @@ interface PageProps {
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   await initLocale(params);
-  return pageMetadata({ title: t("Privacy policy"), description: `What ${site.name} collects when you visit, how it is used, the service providers involved and your rights.`, path: "/privacy-policy" });
+  return pageMetadata({ title: t("Privacy policy"), description: `What ${site.name} collects when you visit, how that information is used, which service providers are involved and the rights you have.`, path: "/privacy-policy" });
 };
 
 const PrivacyPage = async ({ params }: PageProps) => {
@@ -24,7 +24,7 @@ const PrivacyPage = async ({ params }: PageProps) => {
     sections={[
       {
         paragraphs: [
-          `This Privacy Policy explains how ${site.name} ("we", "us" or "our") handles information when you use the website ${site.domain} (the "Service").${OPERATOR ? ` The Service is run by ${OPERATOR}.` : ""} By using the Service you agree to the practices described here.`,
+          `In this Privacy Policy, ${site.name} ("we", "us" or "our") sets out how information is handled when you use the website ${site.domain} (the "Service").${OPERATOR ? ` The Service is run by ${OPERATOR}.` : ""} If you use the Service, you agree to the practices this policy describes.`,
         ],
       },
       {
@@ -36,75 +36,75 @@ const PrivacyPage = async ({ params }: PageProps) => {
       {
         heading: "Information we collect",
         list: [
-          "Automatically collected data: IP address, browser and device type, the page requested and the time of the request. Our hosting provider records these in standard server logs.",
-          "Ticket numbers you check: a number typed into the ticket check is sent to our server so it can be compared with published results. It is not stored with your name or any account, because the Service has no accounts.",
-          "Information you provide: your email address and anything you write, if you email us.",
+          "Data collected automatically: your IP address, browser and device type, the page you asked for and when. Our hosting provider records this in standard server logs.",
+          "Ticket numbers you check: when you type a number into the ticket check, it goes to our server to be compared with the published results. It is never stored with your name or an account, as the Service has no accounts.",
+          "What you send us: when you email us, your email address and the contents of your message.",
         ],
         after: [
-          "You can use the Service without registering. We do not collect payment details, government ID numbers or lottery ticket purchase data.",
+          "The Service works without signing up. Payment details, government ID numbers and lottery ticket purchase data are never collected.",
         ],
       },
       {
         heading: "How we use information",
         list: [
           "To run, secure and improve the Service.",
-          "To show lottery results and answer ticket checks.",
-          "To reply to questions and correction requests.",
-          "To comply with legal obligations and prevent abuse.",
+          "To show today's and past lottery results and run ticket checks.",
+          "To respond to your questions and correction requests.",
+          "To follow the law and stop abuse.",
         ],
       },
       {
         heading: "Cookies",
         paragraphs: [
-          "The Service does not set advertising or tracking cookies and does not need cookies to work. If you block cookies in your browser, nothing on the Service stops working.",
+          "No advertising or tracking cookies are set, and the Service doesn't rely on cookies at all, so it keeps working if your browser blocks them.",
         ],
       },
       {
         heading: "Advertising and analytics",
         paragraphs: [
-          "The Service currently shows no advertising and uses no analytics or tracking tools. If either is introduced, this policy will be updated first to name the provider, explain what it collects and describe how to opt out.",
+          "At present the Service shows no advertising and uses no analytics or tracking tools. Before either is introduced, we will update this policy to name the provider, explain what it collects and describe how to opt out.",
         ],
       },
       {
         heading: "Service providers",
         list: [
-          "Vercel hosts the website and keeps standard server logs (such as IP address and request time) for security and reliability.",
-          "Supabase stores the lottery results database that the Service reads. No visitor data is written to it.",
-          "Our email provider handles any email you send us.",
+          "Vercel is our web host. For security and reliability it keeps standard server logs, such as IP addresses and request times.",
+          "The lottery results database read by the Service is stored with Supabase. No visitor data is saved there.",
+          "Emails you send us pass through our email provider.",
         ],
-        after: ["These providers process data under their own privacy policies."],
+        after: ["These providers handle data according to their own privacy policies."],
       },
       {
         heading: "Sharing and disclosure",
-        paragraphs: ["We do not sell personal information. We share information only:"],
+        paragraphs: ["Personal information is never sold. We share it only:"],
         list: [
-          "with the service providers listed above, so they can run the Service for us;",
-          "when required by law, regulation or legal process;",
-          "to protect our rights, our visitors or the public against fraud, security problems or misuse.",
+          "with the service providers listed above, who run the Service on our behalf;",
+          "if a law, regulation or legal process requires us to;",
+          "to guard our rights, our visitors or the public against fraud, security issues or misuse.",
         ],
       },
       {
         heading: "Retention and security",
         paragraphs: [
-          "We keep personal data only as long as it is needed for the purposes above or as the law requires. Emails are kept until your question is resolved and deleted within 12 months. We use reasonable technical and organisational measures to protect information, but no method of transmission or storage is completely secure.",
+          "Personal data is kept only for as long as the purposes above need it, or as long as the law requires. Emails stay until your question is resolved and are deleted within 12 months. Information is protected with reasonable technical and organisational measures, though no way of sending or storing data is completely secure.",
         ],
       },
       {
         heading: "Children",
         paragraphs: [
-          "The Service is intended for adults aged 18 and over. We do not knowingly collect personal information from anyone under 18. If you believe a minor has sent us information, contact us and we will delete it.",
+          "The Service is meant for adults aged 18 or older, and we do not knowingly collect personal information from anyone under 18. If you think a minor has sent us information, contact us and we will delete it.",
         ],
       },
       {
         heading: "Your rights",
-        paragraphs: ["Depending on where you live, you may have the right to:"],
+        paragraphs: ["Depending on where you live, you may be entitled to:"],
         list: [
-          "ask what personal data we hold about you;",
+          "learn which personal data we hold about you;",
           "ask us to correct or delete it;",
-          "object to or restrict certain processing;",
-          "complain to your local data protection authority.",
+          "object to, or limit, certain processing;",
+          "complain to the data protection authority where you live.",
         ],
-        after: [`To use these rights, write to ${CONTACT_EMAIL}. We reply within 30 days.`],
+        after: [`To exercise these rights, email ${CONTACT_EMAIL}. You will get a reply within 30 days.`],
       },
       {
         heading: "Changes to this policy",
@@ -112,7 +112,7 @@ const PrivacyPage = async ({ params }: PageProps) => {
       },
       {
         heading: "Contact us",
-        paragraphs: [`Questions about this policy or your data: ${OPERATOR ? `${OPERATOR}, ` : ""}${CONTACT_EMAIL}.`],
+        paragraphs: [`For questions about this policy or about your data, write to ${OPERATOR ? `${OPERATOR}, ` : ""}${CONTACT_EMAIL}.`],
       },
     ]}
   />

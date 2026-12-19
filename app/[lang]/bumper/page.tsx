@@ -196,7 +196,7 @@ const BumperPage = async ({ params }: PageProps) => {
 
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">{t("Bumper results, newest first")}</h2>
-        <ResultList draws={results} emptyText={t("No bumper result has been published here yet.")} />
+        <ResultList draws={results} emptyText={t("No bumper result is on this site yet.")} />
       </section>
 
       <Faq heading={t("Bumper draw questions")} items={faq} />

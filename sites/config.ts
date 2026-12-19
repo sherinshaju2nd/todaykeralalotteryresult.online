@@ -158,7 +158,7 @@ export const site: SiteConfig = {
         a: "An agent's commission of 10% comes off first, then income tax of 30% plus surcharge and cess on the rest. A ₹1 crore first prize therefore pays out a little under ₹63 lakh.",
       },
       {
-        q: "How many days do I have to claim a prize?",
+        q: "How long can I wait before claiming a prize?",
         a: "Usually 30 days from the draw date. Check the current rules with the Kerala State Lotteries Department before you submit a ticket.",
       },
       {
