@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Link from "@/components/Link";
 import ResultList from "@/components/ResultList";
-import { getRecentSummaries } from "@/lib/draws";
-import { formatMonth } from "@/lib/i18n/format";
+import { getPostponedDraw, getRecentSummaries, hasFirstPrize, type Draw } from "@/lib/draws";
+import { formatDate, formatMonth, formatWeekday } from "@/lib/i18n/format";
 import { initLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/t";
-import { fillTemplate, pageMetadata, site } from "@/lib/site";
-import { FIRST_MONTH, getISTDate, listMonths } from "@/lib/time";
+import { getExpectedDrawCode, getPreDraws, type DatedDraw } from "@/lib/schedule";
+import { fillTemplate, lotteryPath, pageMetadata, site } from "@/lib/site";
+import { FIRST_MONTH, formatDrawTime, getISTDate, listMonths } from "@/lib/time";
 
-export const revalidate = 300;
+// Every minute, so today's draw leaves "Upcoming" soon after its result is published.
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -31,10 +33,33 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   });
 };
 
+type UpcomingRow = DatedDraw & { code: string };
+
+/**
+ * Today's draw while its first prize is not out yet, and tomorrow's draw: both already have a
+ * page with a countdown. A holiday or postponed draw is left out.
+ */
+const loadUpcoming = async (today: string, draws: Draw[]): Promise<UpcomingRow[]> => {
+  const days = await getPreDraws(today);
+  const rows = await Promise.all(
+    days.map(async (day): Promise<UpcomingRow | null> => {
+      const published = draws.find(({ lottery_code, draw_date }) => lottery_code === day.lottery.code && draw_date === day.date);
+      if (published && hasFirstPrize(published)) return null;
+      if (await getPostponedDraw(day.date, day.lottery.code)) return null;
+      return { ...day, code: published?.draw_code ?? (await getExpectedDrawCode(day.lottery)) };
+    }),
+  );
+  return rows.filter((row): row is UpcomingRow => row !== null);
+};
+
 const ResultsPage = async ({ params }: PageProps) => {
   await initLocale(params);
+  const today = getISTDate();
   const draws = await getRecentSummaries(30);
-  const months = listMonths(FIRST_MONTH, getISTDate().slice(0, 7));
+  const upcoming = await loadUpcoming(today, draws);
+  // A row for today without its first prize is listed as upcoming, not twice.
+  const results = draws.filter((draw) => !upcoming.some(({ lottery, date }) => lottery.code === draw.lottery_code && date === draw.draw_date));
+  const months = listMonths(FIRST_MONTH, today.slice(0, 7));
   return (
     <div className="wrap stack">
       <Breadcrumbs items={[{ label: t(site.nav.results), path: "/results" }]} />
@@ -42,7 +67,31 @@ const ResultsPage = async ({ params }: PageProps) => {
         <h1>{chartName()}</h1>
         <p className="lead">{t("The 30 most recent draws. Choose a month below for anything older.")}</p>
       </header>
-      <ResultList draws={draws} />
+      {upcoming.length > 0 ? (
+        <section aria-labelledby="upcoming-heading">
+          <h2 id="upcoming-heading">{t("Coming up next")}</h2>
+          <ul className="result-list">
+            {upcoming.map(({ lottery, date, startMinutes, code }) => (
+              <li key={`${lottery.code}-${date}`}>
+                <Link href={lotteryPath(lottery.code, date)}>
+                  <span className="rl-date">
+                    <time dateTime={date}>{formatDate(date)}</time>
+                    <span className="rl-day">{date === today ? t("Today") : t("Tomorrow")}, {formatWeekday(date)}</span>
+                  </span>
+                  <span className="rl-name">
+                    {t(lottery.name)} <span className="rl-code">{code}</span>
+                  </span>
+                  <span className="rl-ticket">{t("Live from {time}", { time: formatDrawTime(startMinutes) })}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <section aria-labelledby="latest-heading">
+        <h2 id="latest-heading">{t("Results by day, newest first")}</h2>
+        <ResultList draws={results} />
+      </section>
       <section aria-labelledby="months-heading">
         <h2 id="months-heading">{t("Result chart by month")}</h2>
         <ul className="chip-links">

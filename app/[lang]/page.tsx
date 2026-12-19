@@ -69,7 +69,7 @@ const HomePage = async ({ params }: HomeProps) => {
             },
             {
               "@type": "FAQPage",
-              mainEntity: getHomeFaq().map(({ q, a }) => ({
+              mainEntity: getHomeFaq(data).map(({ q, a }) => ({
                 "@type": "Question",
                 name: q,
                 acceptedAnswer: { "@type": "Answer", text: a },

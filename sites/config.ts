@@ -36,6 +36,13 @@ export interface SiteConfig {
     /** Opens the daily homepage title: "<phrase> 17.12.2026: Karunya Plus KN-654 Live". */
     homePhrase: string;
     homeDescription: string;
+    /**
+     * Daily homepage title and description. Take "{phrase}" (homePhrase), "{dashed}" (19-12-2026),
+     * "{numeric}" (19.12.2026), "{weekday}", "{date}" (19 December 2026), "{name}" (Karunya
+     * KR-780) and "{time}" (3:00 PM).
+     */
+    homeTitleTemplate: string;
+    homeDescriptionTemplate: string;
     titleSuffix: string;
     keywords: string[];
     /** "{lottery}", "{code}", "{date}" and "{numeric}" (16.12.2026) are replaced. */
@@ -84,6 +91,9 @@ export const site: SiteConfig = {
     homePhrase: "Today Kerala Lottery Result",
     homeDescription:
       "Today Kerala lottery result, live from 3 PM: result numbers as they are announced, the countdown to today's draw, and yesterday's result.",
+    homeTitleTemplate: "{phrase} {dashed}: {name} Live",
+    homeDescriptionTemplate:
+      "Today Kerala lottery result {numeric} ({weekday}): {name} result number live from {time}, full prize list and yesterday's result.",
     titleSuffix: "Today Kerala Lottery Result",
     keywords: ["today kerala lottery result","today kerala lottery result 3 pm","today kerala lottery result live","today kerala lottery result number","kerala lottery result today","kerala lottery result yesterday","kerala lottery result chart"],
     lotteryTitle: "{lottery} Lottery Result Today – Live 3 PM",
@@ -119,23 +129,49 @@ export const site: SiteConfig = {
       "Prizes are drawn from the top down. The first prize comes within minutes, the four-digit lower tiers take longer, and the complete result is normally out by about 4:30 PM.",
       "While the draw is running this page reloads the numbers every minute. Once it is finished, the result stays here and moves to the archive the next day.",
     ],
-    faqHeading: "Today's draw",
+    faqHeading: "Today Kerala lottery result: common questions",
+    // {lottery}, {code}, {weekday}, {date} and {time} are today's draw (see getHomeFaq).
+    // "Jackpot" only ever means a draw's first prize, never the name of a lottery.
     faq: [
       {
-        q: "What time is the Kerala lottery result today?",
-        a: "The draw starts at 3:00 PM Indian time every day. Bumper draws usually start at 2:00 PM. The full result is typically available by 4:30 PM.",
+        q: "Which lottery gives today's Kerala lottery result?",
+        a: "Today, {weekday} {date}, the draw is {lottery} {code}. Its result numbers are added to the top of this page from {time}, tier by tier, as they are read out.",
       },
       {
-        q: "Which Kerala lottery is drawn today?",
-        a: "It depends on the weekday: Samrudhi on Sunday, Bhagyathara on Monday, Sthree Sakthi on Tuesday, Dhanalekshmi on Wednesday, Karunya Plus on Thursday, Suvarna Keralam on Friday and Karunya on Saturday.",
+        q: "At what time does the today Kerala lottery result come out?",
+        a: "Today's draw starts at {time} Indian time. The first prize number usually follows within a few minutes, and the full list of result numbers is normally complete within about an hour.",
       },
       {
-        q: "Why is today's result not showing yet?",
-        a: "Before 3 PM there is nothing to publish. After that, numbers appear tier by tier. If a draw is postponed, usually for a public holiday, the result appears on the new date.",
+        q: "Can I watch today's draw live?",
+        a: "The draw is held in public at Gorky Bhavan, Thiruvananthapuram, and the department sometimes streams it. We do not stream anything ourselves: this page gives you the result numbers in writing while the draw runs.",
       },
       {
-        q: "Where can I see yesterday's Kerala lottery result?",
-        a: "Tap the previous day in the date strip at the top of the page, or open the result archive for any earlier date.",
+        q: "Why does this page say the result is awaited after 3 PM?",
+        a: "The draw is running but the first number has not reached us yet. Keep the page open: it checks for new numbers every 20 seconds during the draw and adds them without a reload.",
+      },
+      {
+        q: "How do I know if my ticket won today?",
+        a: "For the first, second and third prizes and the consolation prize, both the series letters and all six digits must match. For the lower prizes only the last four digits count, in any series. You can also type your number into the ticket check on this page.",
+      },
+      {
+        q: "How much tax is taken from a Kerala lottery first prize?",
+        a: "An agent's commission of 10% comes off first, then income tax of 30% plus surcharge and cess on the rest. A ₹1 crore first prize therefore pays out a little under ₹63 lakh.",
+      },
+      {
+        q: "How many days do I have to claim a prize?",
+        a: "Usually 30 days from the draw date. Check the current rules with the Kerala State Lotteries Department before you submit a ticket.",
+      },
+      {
+        q: "Are Kerala lottery tickets sold online?",
+        a: "No. The department sells tickets only through licensed agents and sellers in Kerala. A website or message offering tickets online, or asking for a fee to release a prize, is not official.",
+      },
+      {
+        q: "What happens to the result on a holiday?",
+        a: "On some public holidays the draw is postponed. This page then shows a notice instead of a timer, and the postponed draw appears here on its new date.",
+      },
+      {
+        q: "Is todaykeralalotteryresult.online the official result site?",
+        a: "No. We are an independent website that copies the published numbers into an easy-to-read page. The official result is the one published by the Kerala State Lotteries Department and the Kerala Government Gazette.",
       },
     ],
   },

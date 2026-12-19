@@ -1,6 +1,7 @@
 /** Everything the homepage needs, loaded once and handed to the homepage layout. */
 import {
   getDrawStatus,
+  getLatestDrawForLottery,
   getLatestDraws,
   getPostponedDraw,
   getRecentSummaries,
@@ -11,7 +12,7 @@ import {
 } from "./draws";
 import type { Lottery } from "./lotteries";
 import { getPrizeTiers } from "./prizes";
-import { getDayDraw, getNextBumper, type DatedDraw } from "./schedule";
+import { getDayDraw, getExpectedDrawCode, getNextBumper, type DatedDraw } from "./schedule";
 import { addDays, getDrawPhase, getISTDate, isValidDate, type DrawPhase } from "./time";
 
 export interface HomeData {
@@ -42,6 +43,10 @@ export interface HomeData {
   nextBumper: DatedDraw | null;
   /** True when today's result is finished, so the page can stop refreshing. */
   complete: boolean;
+  /** Draw number of today's draw: the published one, otherwise the expected one ("KR-780"), or "". */
+  todayCode: string;
+  /** The latest draw of today's lottery with full prize lists (today's or last week's), for prize amounts. */
+  lastOfTodayLottery: Draw | null;
 }
 
 /** The homepage shows the next bumper only this many days before its draw (it is always on the lottery list). */
@@ -62,12 +67,14 @@ const previewDate = (): string | null => {
 export const getHomeData = async (): Promise<HomeData> => {
   const today = previewDate() ?? getISTDate();
   const { lottery: todayLottery, isBumper: isBumperDay, startMinutes } = await getDayDraw(today);
-  const [latest, recent, status, postponed, nextBumper] = await Promise.all([
+  const [latest, recent, status, postponed, nextBumper, expectedToday, lastOfTodayLottery] = await Promise.all([
     getLatestDraws(4),
     getRecentSummaries(15),
     getDrawStatus(today, todayLottery.code),
     getPostponedDraw(today, todayLottery.code),
     getNextBumper(today),
+    getExpectedDrawCode(todayLottery),
+    getLatestDrawForLottery(todayLottery.code),
   ]);
   const visible = previewDate() ? latest.filter(({ draw_date }) => draw_date <= today) : latest;
   const todayDraws = visible.filter((draw) => draw.draw_date === today && hasFirstPrize(draw));
@@ -96,5 +103,11 @@ export const getHomeData = async (): Promise<HomeData> => {
     postponed: todayDraw ? null : postponed,
     nextBumper: nextBumper && nextBumper.date <= addDays(today, HOME_BUMPER_NOTICE_DAYS) ? nextBumper : null,
     complete: status === "completed" || (status !== "live" && looksComplete(todayDraw)) || Boolean(postponed && !todayDraw),
+    // A row for today without its first prize yet already carries the real draw number.
+    todayCode:
+      todayDraw?.draw_code ??
+      visible.find((draw) => draw.draw_date === today && draw.lottery_code === todayLottery.code)?.draw_code ??
+      expectedToday,
+    lastOfTodayLottery: lastOfTodayLottery && lastOfTodayLottery.draw_date <= today ? lastOfTodayLottery : null,
   };
 };

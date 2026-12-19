@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE } from "@/lib/i18n/config";
 import { pingFeedHub, submitToIndexNow, type PingResult } from "@/lib/indexNow";
-import { getDayDraw, getUpcomingBumpers } from "@/lib/schedule";
+import { getDayDraw, getPreDraws, getUpcomingBumpers } from "@/lib/schedule";
 import { absoluteUrl, lotteryPath } from "@/lib/site";
 import { addDays, getISTDate } from "@/lib/time";
 
@@ -53,7 +53,9 @@ export const GET = async (req: NextRequest): Promise<NextResponse> => {
 
   const run = req.nextUrl.searchParams.get("run") === "result" ? "result" : "midnight";
   const today = getISTDate();
-  const [{ lottery }, bumpers] = await Promise.all([getDayDraw(today), getUpcomingBumpers(today)]);
+  const [preDraws, bumpers] = await Promise.all([getPreDraws(today), getUpcomingBumpers(today)]);
+  // Today's draw comes first; the next days' draws get their countdown pages ahead of time.
+  const [{ lottery }, ...nextDays] = preDraws;
   const yesterday = addDays(today, -1);
   const yesterdayLottery = (await getDayDraw(yesterday)).lottery;
 
@@ -69,8 +71,9 @@ export const GET = async (req: NextRequest): Promise<NextResponse> => {
     lotteryPath(lottery.code),
     lotteryPath(lottery.code, today),
     lotteryPath(yesterdayLottery.code, yesterday),
+    ...nextDays.map((draw) => lotteryPath(draw.lottery.code, draw.date)),
     ...bumpers.map((bumper) => lotteryPath(bumper.lottery.code, bumper.date)),
-  ];
+  ].filter((path, index, all) => all.indexOf(path) === index);
   const filePaths = ["/sitemap.xml", "/feed.xml"];
 
   // Pages are stored under /en/... internally.

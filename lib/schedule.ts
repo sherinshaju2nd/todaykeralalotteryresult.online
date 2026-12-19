@@ -1,7 +1,7 @@
 /** Which lottery is drawn on a given date, and which draws are coming up. */
 import { getLotteryHistory, getScheduledBumpers, query, type ScheduledBumper } from "./draws";
 import { getLotteryByCode, getWeeklyLotteryForDate, type Lottery } from "./lotteries";
-import { DRAW_START_MINUTES } from "./time";
+import { DRAW_START_MINUTES, addDays } from "./time";
 
 export interface DayDraw {
   lottery: Lottery;
@@ -39,25 +39,37 @@ export const getUpcomingBumpers = async (today: string): Promise<DatedDraw[]> =>
 export const getNextBumper = async (today: string): Promise<DatedDraw | null> => (await getUpcomingBumpers(today))[0] ?? null;
 
 /**
- * The draw of `lotteryCode` on `date`, if one is scheduled and not in the past: today's draw
- * (weekly or bumper) or a bumper whose date has been announced. These are the only dates that
- * get a page before any result exists.
+ * Days ahead of today that already get a "before the draw" page with a countdown (1 = tomorrow),
+ * the same as the main site, so the URL is known to search engines before draw-day searches start.
+ */
+export const PRE_DRAW_DAYS = 1;
+
+/**
+ * The draw of `lotteryCode` on `date`, if one is scheduled and not in the past: the draw of today
+ * or of the next PRE_DRAW_DAYS days (weekly or bumper), or a bumper whose date has been announced.
+ * These are the only dates that get a page before any result exists.
  */
 export const getScheduledDraw = async (lotteryCode: string, date: string, today: string): Promise<DatedDraw | null> => {
   if (date < today) return null;
   const code = lotteryCode.toUpperCase();
-  if (date === today) {
-    const day = await getDayDraw(today);
-    return day.lottery.code === code ? { date, ...day } : null;
+  if (date <= addDays(today, PRE_DRAW_DAYS)) {
+    const day = await getDayDraw(date);
+    if (day.lottery.code === code) return { date, ...day };
   }
   return (await getUpcomingBumpers(today)).find((draw) => draw.date === date && draw.lottery.code === code) ?? null;
 };
 
-/** Every draw that has a page before its result: today's draw and each announced bumper. */
-export const getUpcomingDraws = async (today: string): Promise<DatedDraw[]> => [
-  { date: today, ...(await getDayDraw(today)) },
-  ...(await getUpcomingBumpers(today)),
-];
+/** The draws of today and the next PRE_DRAW_DAYS days, in date order. */
+export const getPreDraws = async (today: string): Promise<DatedDraw[]> =>
+  getDayDraws(Array.from({ length: PRE_DRAW_DAYS + 1 }, (_, offset) => addDays(today, offset)));
+
+/** Every draw that has a page before its result: today's and tomorrow's draw and each announced bumper. */
+export const getUpcomingDraws = async (today: string): Promise<DatedDraw[]> => {
+  const [days, bumpers] = await Promise.all([getPreDraws(today), getUpcomingBumpers(today)]);
+  const key = ({ lottery, date }: DatedDraw): string => `${lottery.code}|${date}`;
+  const seen = new Set(days.map(key));
+  return [...days, ...bumpers.filter((bumper) => !seen.has(key(bumper)))];
+};
 
 /** "KN-553" → "KN-554". Returns "" when the code has no trailing number. */
 export const nextDrawCode = (code: string | undefined): string => {

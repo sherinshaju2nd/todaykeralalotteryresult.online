@@ -14,6 +14,12 @@ export interface CountdownLabels {
   days: string;
 }
 
+/**
+ * Pages are cached for about 20 seconds, so the refresh at zero can still return the copy built
+ * before the start. A second refresh this long after zero always gets the new one.
+ */
+const SECOND_REFRESH_MS = 25_000;
+
 /** Browser half of the countdown. Text arrives from the server component. */
 const CountdownClient = ({
   startMinutes = DRAW_START_MINUTES,
@@ -30,17 +36,25 @@ const CountdownClient = ({
   const wasRunning = useRef(false);
 
   useEffect(() => {
+    let followUp: number | undefined;
     const tick = () => {
       const current = Date.now();
       const running = drawStartTimestamp(date ?? getISTDate(new Date(current)), startMinutes) > current;
-      // The draw has just started: re-read the page so it switches to today's draw straight away.
-      if (wasRunning.current && !running) router.refresh();
+      // The draw has just started: re-read the page so it switches to the live view straight away,
+      // and once more after the cache window in case the first answer was the cached copy.
+      if (wasRunning.current && !running) {
+        router.refresh();
+        followUp = window.setTimeout(() => router.refresh(), SECOND_REFRESH_MS);
+      }
       wasRunning.current = running;
       setNow(current);
     };
     tick();
     const timer = window.setInterval(tick, 1000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(followUp);
+    };
   }, [router, date, startMinutes]);
 
   if (now === null) return <span className="countdown" aria-hidden="true">--:--:--</span>;

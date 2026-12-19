@@ -84,7 +84,18 @@ export const buildUpcomingFaq = (info: UpcomingDrawInfo, previous: Draw | null):
  * last draw, the previous result and the questions people ask beforehand. The same URL shows the
  * result once the draw starts.
  */
-const UpcomingDraw = ({ info, previous, history }: { info: UpcomingDrawInfo; previous: Draw | null; history: Draw[] }) => {
+const UpcomingDraw = ({
+  info,
+  previous,
+  history,
+  started = false,
+}: {
+  info: UpcomingDrawInfo;
+  previous: Draw | null;
+  history: Draw[];
+  /** The start time has passed but no number is published yet. */
+  started?: boolean;
+}) => {
   const { lottery, date, startMinutes, isBumper } = info;
   const values = upcomingValues(info);
   const tiers = previous ? getPrizeTiers(previous) : [];
@@ -92,9 +103,18 @@ const UpcomingDraw = ({ info, previous, history }: { info: UpcomingDrawInfo; pre
   return (
     <>
       <section className="upcoming panel" aria-labelledby="countdown-heading">
-        <h2 id="countdown-heading">{t("{lottery} {code} draw starts in", values)}</h2>
+        <h2 id="countdown-heading">
+          {started ? t("{lottery} {code} is being drawn now", values) : t("{lottery} {code} draw starts in", values)}
+        </h2>
         <Countdown date={date} startMinutes={startMinutes} />
-        <p>{fillTemplate(site.seo.upcomingLead, values)}</p>
+        <p>
+          {started
+            ? t(
+                "The draw opened at {time}. Keep this page open: each result number is added here as it is read out, starting with the first prize.",
+                values,
+              )
+            : fillTemplate(site.seo.upcomingLead, values)}
+        </p>
       </section>
 
       <dl className="facts">

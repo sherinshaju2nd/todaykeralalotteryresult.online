@@ -41,6 +41,7 @@ import {
   drawStartIso,
   formatDrawTime,
   formatNumericDate,
+  getDrawPhase,
   getISTDate,
   isBeyondIndexWindow,
   isValidDate,
@@ -235,7 +236,12 @@ const DrawPage = async ({ params }: DrawPageProps) => {
         <p className="empty">{describePostponed(postponed, lottery.name)}</p>
       ) : upcoming ? (
         <>
-          <UpcomingDraw info={upcoming} previous={previous} history={history} />
+          <UpcomingDraw
+            info={upcoming}
+            previous={previous}
+            history={history}
+            started={isToday && getDrawPhase(new Date(), upcoming.startMinutes) !== "before"}
+          />
           <JsonLd
             data={{
               "@context": "https://schema.org",
