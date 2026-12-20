@@ -87,16 +87,16 @@ export const site: SiteConfig = {
   layout: { tiers: "blocks", weekStrip: true, sidebar: false, bottomNav: false, notice: false },
   monogram: "3",
   seo: {
-    homeTitle: "Today Kerala Lottery Result 3 PM Live – Result Number",
+    homeTitle: "LIVE Today Kerala Lottery Result 3 PM – Result Number",
     homePhrase: "Today Kerala Lottery Result",
     homeDescription:
       "Today Kerala lottery result, live from 3 PM: result numbers as they are announced, the countdown to today's draw, and yesterday's result.",
-    homeTitleTemplate: "{phrase} {dashed}: {name} Live",
+    homeTitleTemplate: "LIVE {phrase} {dashed}: {name}",
     homeDescriptionTemplate:
       "Today Kerala lottery result {numeric} ({weekday}): {name} result number live from {time}, full prize list and yesterday's result.",
     titleSuffix: "Today Kerala Lottery Result",
-    keywords: ["today kerala lottery result","today kerala lottery result 3 pm","today kerala lottery result live","today kerala lottery result number","kerala lottery result today","kerala lottery result yesterday","kerala lottery result chart"],
-    lotteryTitle: "{lottery} Lottery Result Today – Live 3 PM",
+    keywords: ["today kerala lottery result","today kerala lottery live result","today kerala lottery result 3 pm","today kerala lottery result live","today kerala lottery result number","kerala lottery result today","kerala lottery result today live","kerala lottery result today 3pm","kerala lottery result today live 3pm","kerala lottery today","kerala lottery live","kerala lottery result yesterday","kerala lottery result chart","kerala lottery weekly chart","kerala lottery result today pdf"],
+    lotteryTitle: "LIVE {lottery} Lottery Result Today – 3 PM",
     lotteryDescription:
       "{lottery} lottery result today: the latest {lottery} draw, its draw day and time, and the results of recent weeks.",
     drawTitle: "{lottery} {code} – Kerala Lottery Result {date}",
