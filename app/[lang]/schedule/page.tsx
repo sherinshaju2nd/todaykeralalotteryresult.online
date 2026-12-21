@@ -7,7 +7,7 @@ import { getUpcomingBumpers } from "@/lib/schedule";
 import { pageMetadata, site } from "@/lib/site";
 import { formatWeekday as englishWeekday, getISTDate } from "@/lib/time";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 interface PageProps {
   params: Promise<{ lang: string }>;

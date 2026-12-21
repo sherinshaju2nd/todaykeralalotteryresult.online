@@ -3,7 +3,7 @@ import { WEBSUB_HUB } from "@/lib/indexNow";
 import { SITE_URL, absoluteUrl, lotteryPath, site } from "@/lib/site";
 import { drawStartIso, formatDate, DRAW_START_MINUTES } from "@/lib/time";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 const escapeXml = (value: string): string =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

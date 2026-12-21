@@ -47,7 +47,7 @@ import {
   isValidDate,
 } from "@/lib/time";
 
-export const revalidate = 20;
+export const revalidate = 86400;
 
 // Nothing is pre-built; each page is rendered on first visit and then cached (ISR).
 export const generateStaticParams = (): { lang: string; lottery: string; date: string }[] => [];

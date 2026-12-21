@@ -18,7 +18,7 @@ import { getDayDraw, getUpcomingBumpers } from "@/lib/schedule";
 import { fillTemplate, lotteryFromSegment, lotteryPath, pageMetadata, site, webPageSchema } from "@/lib/site";
 import { DRAW_START_MINUTES, formatDrawTime, getISTDate } from "@/lib/time";
 
-export const revalidate = 60;
+export const revalidate = 86400;
 
 interface LotteryPageProps {
   params: Promise<{ lang: string; lottery: string }>;

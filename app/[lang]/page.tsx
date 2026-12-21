@@ -11,8 +11,9 @@ import { getLocale, initLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/t";
 import { SITE_URL, absoluteUrl, pageAlternates, site } from "@/lib/site";
 
-// The page itself is rebuilt often; how often the database is actually read is set in lib/draws.ts.
-export const revalidate = 20;
+// Long default: the data fetches in lib/draws.ts set how often the page is really rebuilt (20 s
+// during the draw window, up to 1 h otherwise; a shorter fetch revalidate lowers the page's).
+export const revalidate = 86400;
 
 interface HomeProps {
   params: Promise<{ lang: string }>;

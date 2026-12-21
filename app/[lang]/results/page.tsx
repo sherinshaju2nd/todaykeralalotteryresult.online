@@ -10,8 +10,9 @@ import { getExpectedDrawCode, getPreDraws, type DatedDraw } from "@/lib/schedule
 import { fillTemplate, lotteryPath, pageMetadata, site } from "@/lib/site";
 import { FIRST_MONTH, formatDrawTime, getISTDate, listMonths } from "@/lib/time";
 
-// Every minute, so today's draw leaves "Upcoming" soon after its result is published.
-export const revalidate = 60;
+// Long default: getRecentSummaries (lib/draws.ts) lowers it to 20 s during the draw window, so
+// today's draw leaves "Upcoming" soon after its result is published.
+export const revalidate = 86400;
 
 interface PageProps {
   params: Promise<{ lang: string }>;

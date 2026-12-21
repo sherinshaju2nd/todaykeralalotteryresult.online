@@ -5,7 +5,7 @@ import { getUpcomingDraws } from "@/lib/schedule";
 import { absoluteUrl, lotteryPath } from "@/lib/site";
 import { FIRST_MONTH, getISTDate, isBeyondIndexWindow, listMonths } from "@/lib/time";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 const STATIC_PATHS = ["/yesterday", "/bumper", "/results", "/check-ticket", "/schedule", "/lotteries", "/about", "/contact", "/privacy-policy", "/terms", "/disclaimer"];
 

@@ -9,7 +9,7 @@ import { t, tCount } from "@/lib/i18n/t";
 import { fillTemplate, pageMetadata, site } from "@/lib/site";
 import { isValidMonth } from "@/lib/time";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 // Nothing is pre-built; each page is rendered on first visit and then cached (ISR).
 export const generateStaticParams = (): { lang: string; month: string }[] => [];

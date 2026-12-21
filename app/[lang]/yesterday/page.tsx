@@ -14,7 +14,7 @@ import { getDayDraw } from "@/lib/schedule";
 import { fillTemplate, lotteryPath, pageMetadata, site, webPageSchema } from "@/lib/site";
 import { addDays, formatNumericDate, getISTDate } from "@/lib/time";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 const PATH = "/yesterday";
 

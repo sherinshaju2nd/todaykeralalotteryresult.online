@@ -4,7 +4,16 @@
  * never write to the database and add very little load to it.
  */
 import { getLotteryByCode } from "./lotteries";
-import { BUMPER_START_MINUTES, isLiveWindow, nextMonthStart, parseDrawTime } from "./time";
+import {
+  BUMPER_START_MINUTES,
+  LIVE_WINDOW_START_MINUTES,
+  addDays,
+  getISTDate,
+  getISTMinutes,
+  isLiveWindow,
+  nextMonthStart,
+  parseDrawTime,
+} from "./time";
 
 export interface FirstPrize {
   ticket?: string;
@@ -91,13 +100,32 @@ export const query = async <T>(
   }
 };
 
+const LIVE_TTL = 20;
 const HOURLY = 3600;
+const DAILY = 86400;
+
+const secondsUntil = (targetMinutes: number): number => (targetMinutes - getISTMinutes()) * 60;
 
 /**
- * How long today's data may be cached. Short while a draw is being announced, long otherwise:
- * results cannot change outside the draw window, so there is no reason to keep asking.
+ * How long today's data may be cached. Pages set a long `revalidate`, so the shortest fetch below
+ * decides how often a page is rebuilt (ISR writes):
+ * - 20 s while a draw is being announced, so open pages (LiveRefresh) see each new number;
+ * - otherwise up to 1 h, but never past the start of the draw window or midnight IST, so the
+ *   page is fresh the moment the draw starts and when the day changes.
  */
-const liveTtl = (): number => (isLiveWindow() ? 20 : 600);
+const liveTtl = (): number => {
+  if (isLiveWindow()) return LIVE_TTL;
+  const untilWindow = secondsUntil(LIVE_WINDOW_START_MINUTES);
+  const untilNextChange = untilWindow > 0 ? untilWindow : secondsUntil(24 * 60);
+  return Math.max(LIVE_TTL, Math.min(HOURLY, untilNextChange));
+};
+
+/** Cache time for one date's data: live for today (and future dates), 1 h for yesterday, 1 day before that. */
+const dateTtl = (date: string): number => {
+  const today = getISTDate();
+  if (date >= today) return liveTtl();
+  return date === addDays(today, -1) ? HOURLY : DAILY;
+};
 
 /** The latest `limit` draws with full prize lists, newest first. */
 export const getLatestDraws = async (limit = 8): Promise<Draw[]> =>
@@ -114,7 +142,7 @@ export const getDraw = async (lotteryCode: string, date: string): Promise<Draw |
   const rows = await query<DrawRow>(
     "single draw",
     { select: FULL_COLUMNS, lottery_code: `eq.${lotteryCode.toUpperCase()}`, draw_date: `eq.${date}`, limit: "1" },
-    liveTtl(),
+    dateTtl(date),
   );
   return rows[0] ? mapRow(rows[0]) : null;
 };
@@ -155,7 +183,9 @@ export const getMonthSummaries = async (month: string): Promise<Draw[]> => {
   const search = new URLSearchParams({ select: SUMMARY_COLUMNS, order: "draw_date.desc,lottery_code.asc" });
   search.append("draw_date", `gte.${month}-01`);
   search.append("draw_date", `lt.${nextMonthStart(month)}`);
-  return (await query<DrawRow>("month", search, HOURLY)).map(mapRow);
+  // A finished month no longer changes.
+  const ttl = month < getISTDate().slice(0, 7) ? DAILY : HOURLY;
+  return (await query<DrawRow>("month", search, ttl)).map(mapRow);
 };
 
 /** (lottery, date) of every published draw, for the sitemap. */
@@ -164,7 +194,7 @@ export const getAllDrawKeys = async (): Promise<Pick<Draw, "draw_date" | "lotter
     await query<Pick<DrawRow, "draw_date" | "lottery_code">>(
       "sitemap keys",
       { select: "draw_date,lottery_code", order: "draw_date.desc", limit: "5000" },
-      HOURLY,
+      DAILY, // the midnight and after-draw jobs refresh the sitemap too
     )
   ).map(({ draw_date, lottery_code }) => ({ draw_date, lottery_code: (lottery_code ?? "").toUpperCase() }));
 
@@ -190,7 +220,7 @@ export const getDrawStatus = async (date: string, lotteryCode: string): Promise<
   const rows = await query<DrawStatusRow>(
     "draw status",
     { select: "lottery_code,status", draw_date: `eq.${date}` },
-    liveTtl(),
+    dateTtl(date),
     "draw_status",
   );
   const status = rows.find(({ lottery_code }) => lottery_code?.toUpperCase() === lotteryCode.toUpperCase())?.status;
@@ -211,7 +241,7 @@ export const getPostponedDraw = async (date: string, lotteryCode: string): Promi
   const rows = await query<PostponedDraw>(
     "postponed draws",
     { select: "draw_date,lottery_code,status,reason,rescheduled_date", draw_date: `eq.${date}` },
-    liveTtl(),
+    dateTtl(date),
     "postponed_draws",
   );
   const code = lotteryCode.toUpperCase();
@@ -258,7 +288,7 @@ export const getDrawsForDate = async (date: string): Promise<Draw[]> =>
     await query<DrawRow>(
       "draws for date",
       { select: FULL_COLUMNS, draw_date: `eq.${date}`, order: "lottery_code.asc" },
-      liveTtl(),
+      dateTtl(date),
     )
   ).map(mapRow);
 

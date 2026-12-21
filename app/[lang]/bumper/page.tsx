@@ -15,7 +15,7 @@ import { fillTemplate, lotteryPath, pageMetadata, site, webPageSchema } from "@/
 import { BUMPER_START_MINUTES, formatDrawTime, getISTDate } from "@/lib/time";
 import type { FaqItem } from "@/sites/config";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 const PATH = "/bumper";
 
