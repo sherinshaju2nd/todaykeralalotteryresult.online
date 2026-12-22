@@ -3,12 +3,11 @@
  * Server only. Every query is cached by Next.js and refreshed on a timer, so these sites
  * never write to the database and add very little load to it.
  */
-import { getCacheFloor } from "./cacheScope";
+import { ARCHIVE_TTL, getCacheFloor } from "./cacheScope";
 import { getLotteryByCode } from "./lotteries";
 import {
   BUMPER_START_MINUTES,
   LIVE_WINDOW_START_MINUTES,
-  addDays,
   getISTDate,
   getISTMinutes,
   isLiveWindow,
@@ -109,31 +108,27 @@ export const query = async <T>(
 };
 
 const LIVE_TTL = 20;
-const HOURLY = 3600;
 const DAILY = 86400;
 
 const secondsUntil = (targetMinutes: number): number => (targetMinutes - getISTMinutes()) * 60;
 
 /**
  * How long today's data may be cached. Pages set a long `revalidate`, so the shortest fetch below
- * decides how often a page is rebuilt (ISR writes):
- * - 20 s while a draw is being announced, so open pages (LiveRefresh) see each new number;
- * - otherwise up to 1 h, but never past the start of the draw window or midnight IST, so the
- *   page is fresh the moment the draw starts and when the day changes.
+ * decides how often a page is rebuilt (ISR writes). Today's result only changes inside the live
+ * window (13:55–16:40 IST), so:
+ * - 20 s inside the window, so open pages (LiveRefresh) see each new number;
+ * - outside it, unchanged until the next window opens or midnight IST (the day changes),
+ *   whichever comes first — no hourly rebuilds.
  */
-const liveTtl = (): number => {
+export const liveTtl = (): number => {
   if (isLiveWindow()) return LIVE_TTL;
   const untilWindow = secondsUntil(LIVE_WINDOW_START_MINUTES);
   const untilNextChange = untilWindow > 0 ? untilWindow : secondsUntil(24 * 60);
-  return Math.max(LIVE_TTL, Math.min(HOURLY, untilNextChange));
+  return Math.max(LIVE_TTL, untilNextChange);
 };
 
-/** Cache time for one date's data: live for today (and future dates), 1 h for yesterday, 1 day before that. */
-const dateTtl = (date: string): number => {
-  const today = getISTDate();
-  if (date >= today) return liveTtl();
-  return date === addDays(today, -1) ? HOURLY : DAILY;
-};
+/** Cache time for one date's data: live for today (and future dates); earlier dates never change. */
+const dateTtl = (date: string): number => (date >= getISTDate() ? liveTtl() : ARCHIVE_TTL);
 
 /** The latest `limit` draws with full prize lists, newest first. */
 export const getLatestDraws = async (limit = 8): Promise<Draw[]> =>
@@ -171,7 +166,7 @@ export const getLotteryHistory = async (lotteryCode: string, limit = 30): Promis
     await query<DrawRow>(
       "lottery history",
       { select: SUMMARY_COLUMNS, lottery_code: `eq.${lotteryCode.toUpperCase()}`, order: "draw_date.desc", limit: String(limit) },
-      HOURLY,
+      liveTtl(),
     )
   ).map(mapRow);
 
@@ -192,7 +187,7 @@ export const getMonthSummaries = async (month: string): Promise<Draw[]> => {
   search.append("draw_date", `gte.${month}-01`);
   search.append("draw_date", `lt.${nextMonthStart(month)}`);
   // A finished month no longer changes.
-  const ttl = month < getISTDate().slice(0, 7) ? DAILY : HOURLY;
+  const ttl = month < getISTDate().slice(0, 7) ? ARCHIVE_TTL : liveTtl();
   return (await query<DrawRow>("month", search, ttl)).map(mapRow);
 };
 
@@ -273,7 +268,7 @@ export const getScheduledBumpers = async (): Promise<ScheduledBumper[]> => {
   const rows = await query<{ code: string; name: string; draw_date: string; draw_time?: string | null }>(
     "bumper schedule",
     { select: "code,name,draw_date,draw_time", is_bumper: "eq.true", draw_date: "not.is.null", order: "draw_date.asc" },
-    HOURLY,
+    liveTtl(),
     "lotteries",
   );
   return rows
@@ -306,6 +301,6 @@ export const getBumperSummaries = async (): Promise<Draw[]> =>
     await query<DrawRow>(
       "bumper draws",
       { select: SUMMARY_COLUMNS, lottery_code: "in.(XN,SB,VB,MB,TH,PB)", order: "draw_date.desc" },
-      HOURLY,
+      liveTtl(),
     )
   ).map(mapRow);

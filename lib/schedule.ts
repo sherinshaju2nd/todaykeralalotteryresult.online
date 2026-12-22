@@ -1,5 +1,5 @@
 /** Which lottery is drawn on a given date, and which draws are coming up. */
-import { getLotteryHistory, getScheduledBumpers, query, type ScheduledBumper } from "./draws";
+import { getLotteryHistory, getScheduledBumpers, liveTtl, query, type ScheduledBumper } from "./draws";
 import { getLotteryByCode, getWeeklyLotteryForDate, type Lottery } from "./lotteries";
 import { DRAW_START_MINUTES, addDays } from "./time";
 
@@ -86,7 +86,7 @@ export const getExpectedDrawCode = async (lottery: Lottery): Promise<string> => 
   const [latest] = await query<{ draw_code: string }>(
     "latest bumper code",
     { select: "draw_code", draw_code: "like.BR-*", order: "draw_date.desc", limit: "1" },
-    3600,
+    liveTtl(), // changes only when today's draw is published
   );
   return nextDrawCode(latest?.draw_code);
 };
