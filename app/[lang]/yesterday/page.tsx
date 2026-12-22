@@ -13,6 +13,7 @@ import { t } from "@/lib/i18n/t";
 import { getDayDraw } from "@/lib/schedule";
 import { fillTemplate, lotteryPath, pageMetadata, site, webPageSchema } from "@/lib/site";
 import { addDays, formatNumericDate, getISTDate } from "@/lib/time";
+import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
 
 export const revalidate = 86400;
 
@@ -35,12 +36,14 @@ const load = () => {
 };
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
+  setCacheFloor(CACHE_FLOOR.content);
   await initLocale(params);
   const { title, description } = load();
   return pageMetadata({ title, description, path: PATH, absoluteTitle: true });
 };
 
 const YesterdayPage = async ({ params }: PageProps) => {
+  setCacheFloor(CACHE_FLOOR.content);
   await initLocale(params);
   const { date, values, title, description } = load();
   const [draws, recent, scheduled] = await Promise.all([getDrawsForDate(date), getRecentSummaries(10), getDayDraw(date)]);

@@ -4,17 +4,20 @@ import InfoPage from "@/components/InfoPage";
 import { initLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/t";
 import { LEGAL_UPDATED, pageMetadata, site } from "@/lib/site";
+import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
 }
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
+  setCacheFloor(CACHE_FLOOR.content);
   await initLocale(params);
   return pageMetadata({ title: t("Disclaimer"), description: `${site.name} is an independent results website. It is not official, sells no tickets and makes no predictions. Always confirm results with the Kerala Government Gazette.`, path: "/disclaimer" });
 };
 
 const DisclaimerPage = async ({ params }: PageProps) => {
+  setCacheFloor(CACHE_FLOOR.content);
   await initLocale(params);
   return (
   <InfoPage

@@ -46,6 +46,7 @@ import {
   isBeyondIndexWindow,
   isValidDate,
 } from "@/lib/time";
+import { dateCacheFloor, setCacheFloor } from "@/lib/cacheScope";
 
 export const revalidate = 86400;
 
@@ -89,6 +90,7 @@ export const generateMetadata = async ({ params }: DrawPageProps): Promise<Metad
   const resolved = await resolve(params);
   if (!resolved) return {};
   const { lottery, date } = resolved;
+  setCacheFloor(dateCacheFloor(date));
   const draw = await getDraw(lottery.code, date);
   const path = lotteryPath(lottery.code, date);
   if (draw) {
@@ -155,6 +157,7 @@ const DrawPage = async ({ params }: DrawPageProps) => {
   const resolved = await resolve(params);
   if (!resolved) notFound();
   const { lottery, date } = resolved;
+  setCacheFloor(dateCacheFloor(date));
 
   const today = getISTDate();
   const isToday = date === today;

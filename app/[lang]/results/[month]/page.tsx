@@ -8,6 +8,7 @@ import { initLocale } from "@/lib/i18n/locale";
 import { t, tCount } from "@/lib/i18n/t";
 import { fillTemplate, pageMetadata, site } from "@/lib/site";
 import { isValidMonth } from "@/lib/time";
+import { monthCacheFloor, setCacheFloor } from "@/lib/cacheScope";
 
 export const revalidate = 86400;
 
@@ -22,6 +23,7 @@ export const generateMetadata = async ({ params }: MonthPageProps): Promise<Meta
   await initLocale(params);
   const { month } = await params;
   if (!isValidMonth(month)) return {};
+  setCacheFloor(monthCacheFloor(month));
   return pageMetadata({
     title: fillTemplate(site.seo.chartTitle, { month: formatMonth(month) }),
     description: fillTemplate(site.seo.chartDescription, { month: formatMonth(month) }),
@@ -34,6 +36,7 @@ const MonthPage = async ({ params }: MonthPageProps) => {
   await initLocale(params);
   const { month } = await params;
   if (!isValidMonth(month)) notFound();
+  setCacheFloor(monthCacheFloor(month));
   const draws = await getMonthSummaries(month);
   return (
     <div className="wrap stack">

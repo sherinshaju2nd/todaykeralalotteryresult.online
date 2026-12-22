@@ -4,17 +4,20 @@ import InfoPage from "@/components/InfoPage";
 import { initLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/t";
 import { CONTACT_EMAIL, LEGAL_UPDATED, pageMetadata, site } from "@/lib/site";
+import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
 }
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
+  setCacheFloor(CACHE_FLOOR.content);
   await initLocale(params);
   return pageMetadata({ title: t("Terms and conditions"), description: `The terms for using ${site.name}: it is for information only, it is not an official source, it is for ages 18 and over, and our liability is limited.`, path: "/terms" });
 };
 
 const TermsPage = async ({ params }: PageProps) => {
+  setCacheFloor(CACHE_FLOOR.content);
   await initLocale(params);
   return (
   <InfoPage

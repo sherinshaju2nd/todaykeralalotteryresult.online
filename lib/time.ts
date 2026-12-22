@@ -84,7 +84,9 @@ export const DRAW_TIME_LABEL = "3:00 PM";
 
 /** Results only change between these times, so pages refresh quickly only inside this window. */
 export const LIVE_WINDOW_START_MINUTES = 13 * 60 + 55;
-export const LIVE_WINDOW_END_MINUTES = DRAW_END_MINUTES;
+// Same window as the main site (16:40 IST): results are complete well before, so pages stop the
+// 20 s refresh then. DRAW_END_MINUTES (17:00) still drives the on-page "live" phase.
+export const LIVE_WINDOW_END_MINUTES = 16 * 60 + 40;
 
 export const isLiveWindow = (now: Date = new Date()): boolean => {
   const minutes = getISTMinutes(now);

@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n/t";
 import { getExpectedDrawCode, getPreDraws, type DatedDraw } from "@/lib/schedule";
 import { fillTemplate, lotteryPath, pageMetadata, site } from "@/lib/site";
 import { FIRST_MONTH, formatDrawTime, getISTDate, listMonths } from "@/lib/time";
+import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
 
 // Long default: getRecentSummaries (lib/draws.ts) lowers it to 20 s during the draw window, so
 // today's draw leaves "Upcoming" soon after its result is published.
@@ -22,6 +23,7 @@ interface PageProps {
 const chartName = (): string => fillTemplate(site.seo.chartTitle, { month: "" }).split(" – ")[0].trim();
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
+  setCacheFloor(CACHE_FLOOR.listing);
   await initLocale(params);
   return pageMetadata({
     title: `${chartName()} – ${t("Latest Results by Date")}`,
@@ -54,6 +56,7 @@ const loadUpcoming = async (today: string, draws: Draw[]): Promise<UpcomingRow[]
 };
 
 const ResultsPage = async ({ params }: PageProps) => {
+  setCacheFloor(CACHE_FLOOR.listing);
   await initLocale(params);
   const today = getISTDate();
   const draws = await getRecentSummaries(30);

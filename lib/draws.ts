@@ -3,6 +3,7 @@
  * Server only. Every query is cached by Next.js and refreshed on a timer, so these sites
  * never write to the database and add very little load to it.
  */
+import { getCacheFloor } from "./cacheScope";
 import { getLotteryByCode } from "./lotteries";
 import {
   BUMPER_START_MINUTES,
@@ -84,9 +85,16 @@ export const query = async <T>(
   }
   try {
     const search = new URLSearchParams(params).toString();
+    // The page's minimum cache time (lib/cacheScope.ts). Floored reads get their own cache entry
+    // (the header is part of Next's fetch cache key), so they never hold back a live page's copy.
+    const floor = getCacheFloor();
     const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${search}`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
-      next: { revalidate },
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        ...(floor > 0 ? { "x-cache-floor": String(floor) } : {}),
+      },
+      next: { revalidate: Math.max(revalidate, floor) },
     });
     if (!response.ok) {
       console.error(`[draws] ${label}: HTTP ${response.status}`);

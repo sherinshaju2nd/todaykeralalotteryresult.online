@@ -11,6 +11,7 @@ import { getPreDraws, type DatedDraw } from "@/lib/schedule";
 import { lotteryPath, pageMetadata, site, webPageSchema } from "@/lib/site";
 import { DRAW_START_MINUTES, formatDrawTime, getISTDate } from "@/lib/time";
 import type { FaqItem } from "@/sites/config";
+import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
 
 const PATH = "/lotteries";
 
@@ -88,6 +89,7 @@ interface PageProps {
 }
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
+  setCacheFloor(CACHE_FLOOR.listing);
   await initLocale(params);
   return pageMetadata({ ...titles(), path: PATH });
 };
@@ -104,6 +106,7 @@ interface DrawMark {
  * today and tomorrow are highlighted and link straight to that draw's page.
  */
 const LotteriesPage = async ({ params }: PageProps) => {
+  setCacheFloor(CACHE_FLOOR.listing);
   await initLocale(params);
   const today = getISTDate();
   // On a bumper day the weekly lottery is not drawn, so it is not marked.

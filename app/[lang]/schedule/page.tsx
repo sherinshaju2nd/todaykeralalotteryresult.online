@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n/t";
 import { getUpcomingBumpers } from "@/lib/schedule";
 import { pageMetadata, site } from "@/lib/site";
 import { formatWeekday as englishWeekday, getISTDate } from "@/lib/time";
+import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
 
 export const revalidate = 86400;
 
@@ -14,6 +15,7 @@ interface PageProps {
 }
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
+  setCacheFloor(CACHE_FLOOR.content);
   await initLocale(params);
   return pageMetadata({
     title: t("Kerala lottery weekly timetable: the lottery for each day"),
@@ -25,6 +27,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 };
 
 const SchedulePage = async ({ params }: PageProps) => {
+  setCacheFloor(CACHE_FLOOR.content);
   await initLocale(params);
   const today = getISTDate();
   const announced = Object.fromEntries((await getUpcomingBumpers(today)).map(({ lottery, date }) => [lottery.code, date]));
