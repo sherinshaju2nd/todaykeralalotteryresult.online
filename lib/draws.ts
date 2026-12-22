@@ -197,7 +197,7 @@ export const getAllDrawKeys = async (): Promise<Pick<Draw, "draw_date" | "lotter
     await query<Pick<DrawRow, "draw_date" | "lottery_code">>(
       "sitemap keys",
       { select: "draw_date,lottery_code", order: "draw_date.desc", limit: "5000" },
-      DAILY, // the midnight and after-draw jobs refresh the sitemap too
+      DAILY, // the after-draw job refreshes the sitemap too
     )
   ).map(({ draw_date, lottery_code }) => ({ draw_date, lottery_code: (lottery_code ?? "").toUpperCase() }));
 

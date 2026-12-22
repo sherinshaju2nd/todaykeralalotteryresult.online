@@ -8,13 +8,11 @@ import { absoluteUrl, lotteryPath } from "@/lib/site";
 import { addDays, getISTDate } from "@/lib/time";
 
 /**
- * Daily refresh, called by Vercel Cron (see vercel.json):
- * - shortly after midnight IST ("run=midnight"): the homepage title, description and structured
- *   data carry today's date and today's draw. Pages are cached, so without this the first visitor
- *   after midnight (often a search engine) would be handed yesterday's copy. This marks the
- *   day-dependent pages stale, requests them so the new day is cached, then
- *   tells search engines.
- * - after the draw ("run=result"): the same, so the finished result is what gets crawled.
+ * Daily refresh, called by Vercel Cron after the draw ("run=result", see vercel.json): marks the
+ * day-dependent pages stale, requests them so the finished result is cached, then tells search
+ * engines. The new day needs no job: cached data expires at midnight IST (liveTtl in lib/draws.ts
+ * and CACHE_FLOOR.content in lib/cacheScope.ts), so the next visit rebuilds each page. Calling
+ * the route without "run=result" does the same refresh by hand.
  *
  * Protected by CRON_SECRET (Vercel sends it as a Bearer token). Without the secret set, the
  * route refuses every request.

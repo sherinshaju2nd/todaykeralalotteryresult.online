@@ -33,12 +33,12 @@ To preview another day locally: `PREVIEW_DATE=2026-10-02 npm run dev` (ignored i
 
 ## Daily refresh
 
-`vercel.json` schedules two calls a day to `/api/cron/midnight`:
+`vercel.json` schedules one call a day to `/api/cron/midnight?run=result`, at 17:00 IST. It rebuilds
+the pages that show the draw, so the finished result is what gets crawled, then notifies search
+engines through IndexNow and the feed hub.
 
-- 00:15 IST: rebuilds the pages that carry today's date (homepage title, yesterday page, sitemap,
-  feed, today's draw page) so search engines never get yesterday's copy, then notifies search
-  engines through IndexNow and the feed hub.
-- 17:00 IST: the same after the draw, so the finished result is what gets crawled.
+There is no midnight run: cached data expires at midnight IST, so the first visit of the new day
+rebuilds each page (that one visit may still get the previous copy).
 
 Set `CRON_SECRET` in Vercel or the route refuses every call. On Vercel's Hobby plan a cron can
 fire up to an hour late. The IndexNow key is the `.txt` file in `public/`; keep it.
