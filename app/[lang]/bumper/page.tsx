@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
+import ScreenTabs from "@/components/ScreenTabs";
 import Link from "@/components/Link";
 import Countdown from "@/components/Countdown";
 import ResultList from "@/components/ResultList";
@@ -14,6 +15,7 @@ import { getDayDraw, getUpcomingBumpers, type DatedDraw } from "@/lib/schedule";
 import { fillTemplate, lotteryPath, pageMetadata, site, webPageSchema } from "@/lib/site";
 import { BUMPER_START_MINUTES, formatDrawTime, getISTDate } from "@/lib/time";
 import type { FaqItem } from "@/sites/config";
+import { screenTab } from "@/lib/screenTabs";
 
 export const revalidate = 86400;
 
@@ -37,6 +39,13 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   const [next] = await getUpcomingBumpers(getISTDate());
   return pageMetadata({ ...titles(next?.date), path: PATH, absoluteTitle: true });
 };
+
+/** Tabs of this screen on phones. The first one holds every section the others do not name. */
+const TABS = [
+  screenTab("dates", t("Dates")),
+  screenTab("results", t("Results"), ["results-heading"]),
+  screenTab("questions", t("Questions"), ["faq-heading"]),
+];
 
 const BumperPage = async ({ params }: PageProps) => {
   await initLocale(params);
@@ -93,6 +102,7 @@ const BumperPage = async ({ params }: PageProps) => {
   const drawnToday = next?.date === today;
 
   return (
+    <ScreenTabs label={t("Parts of this page")} tabs={TABS}>
     <>
       <section className="bump-hero" aria-labelledby="bump-title">
         <div className="wrap">
@@ -218,6 +228,7 @@ const BumperPage = async ({ params }: PageProps) => {
       />
       </div>
     </>
+    </ScreenTabs>
   );
 };
 

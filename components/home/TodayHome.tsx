@@ -2,12 +2,14 @@ import { FirstPrize, PrizeTiers } from "@/components/DrawResult";
 import NextBumper from "@/components/NextBumper";
 import ResultList from "@/components/ResultList";
 import WeekStrip from "@/components/WeekStrip";
+import ScreenTabs from "@/components/ScreenTabs";
 import type { HomeData } from "@/lib/home";
 import { formatWeekday } from "@/lib/i18n/format";
 import { t } from "@/lib/i18n/t";
 import { addDays, formatDrawTime, formatNumericDate } from "@/lib/time";
 import { DrawLine, FullResultLink, HomeFaq, NoResults, TodayDrawCard, TodayStatus } from "./blocks";
 import TodayGuide, { TodayDisclaimer, TodayIntro } from "./TodayGuide";
+import { screenTab } from "@/lib/screenTabs";
 
 /**
  * "Today Kerala Lottery Result 19-12-2026 (Saturday): Karunya KR-780 Result Number, 3 PM Live".
@@ -21,6 +23,14 @@ const TodayHeading = ({ data: { today, todayLottery, todayCode, startMinutes } }
   </h1>
 );
 
+/** Tabs of this screen on phones. The first one holds every section the others do not name. */
+const TABS = [
+  screenTab("result", t("Result")),
+  screenTab("draw", t("Draw day"), ["numbers-heading", "timeline-heading", "glance-heading", "sheet-heading", "watch-heading", "tiers-explained-heading"], [".intro-today"]),
+  screenTab("recent", t("Recent"), ["recent-heading", "days-heading"]),
+  screenTab("guide", t("Guide"), ["winner-heading", "week-heading", "season-heading", "claim-heading", "online-heading", "since-heading", "fair-heading", "us-heading", "faq-heading", "note-heading"]),
+];
+
 /**
  * Today site: the seven-day strip, then the live board for today's draw. Before today's first
  * prize is out the board counts down (or says the draw is on) and the last result sits under it,
@@ -32,6 +42,7 @@ const TodayHome = ({ data }: { data: HomeData }) => {
   const last = todayDraw ? null : (data.featured ?? data.previous);
   const isYesterday = last?.draw_date === addDays(today, -1);
   return (
+    <ScreenTabs label={t("Parts of this page")} tabs={TABS}>
     <div className="wrap stack">
       <WeekStrip today={today} selected={today} />
       <header className="page-head">
@@ -76,6 +87,7 @@ const TodayHome = ({ data }: { data: HomeData }) => {
       <HomeFaq data={data} />
       <TodayDisclaimer />
     </div>
+    </ScreenTabs>
   );
 };
 

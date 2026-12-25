@@ -4,6 +4,7 @@ import { FirstPrize, PrizeTiers } from "@/components/DrawResult";
 import JsonLd from "@/components/JsonLd";
 import Link from "@/components/Link";
 import ResultList from "@/components/ResultList";
+import ScreenTabs from "@/components/ScreenTabs";
 import StatusBadge, { describePostponed, postponedLabel } from "@/components/StatusBadge";
 import TicketForm from "@/components/TicketForm";
 import { getDrawTitle, getDrawsForDate, getPostponedDraw, getRecentSummaries } from "@/lib/draws";
@@ -14,6 +15,7 @@ import { getDayDraw } from "@/lib/schedule";
 import { fillTemplate, lotteryPath, pageMetadata, site, webPageSchema } from "@/lib/site";
 import { addDays, formatNumericDate, getISTDate } from "@/lib/time";
 import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
+import { screenTab } from "@/lib/screenTabs";
 
 export const revalidate = 86400;
 
@@ -42,6 +44,13 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return pageMetadata({ title, description, path: PATH, absoluteTitle: true });
 };
 
+/** Tabs of this screen on phones. The first one holds every section the others do not name. */
+const TABS = [
+  screenTab("result", t("Result")),
+  screenTab("check", t("Check ticket"), ["check-heading"]),
+  screenTab("earlier", t("Earlier"), ["earlier-heading"]),
+];
+
 const YesterdayPage = async ({ params }: PageProps) => {
   setCacheFloor(CACHE_FLOOR.content);
   await initLocale(params);
@@ -51,6 +60,7 @@ const YesterdayPage = async ({ params }: PageProps) => {
   const earlier = recent.filter(({ draw_date }) => draw_date < date);
 
   return (
+    <ScreenTabs label={t("Parts of this page")} tabs={TABS}>
     <div className="wrap stack">
       <Breadcrumbs items={[{ label: t("Yesterday"), path: PATH }]} />
       <header className="page-head">
@@ -106,6 +116,7 @@ const YesterdayPage = async ({ params }: PageProps) => {
       </section>
       <JsonLd data={webPageSchema({ path: PATH, title, description, date })} />
     </div>
+    </ScreenTabs>
   );
 };
 

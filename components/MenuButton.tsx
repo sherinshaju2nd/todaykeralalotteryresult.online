@@ -27,7 +27,8 @@ const MenuButton = ({ labels, controls }: { labels: MenuLabels; controls: string
     if (!open) return;
 
     const onPointerDown = ({ target }: PointerEvent) => {
-      if (target instanceof Node && !header.contains(target)) setOpen(false);
+      // The dimmed page behind the sheet is part of the header itself.
+      if (target === header || (target instanceof Node && !header.contains(target))) setOpen(false);
     };
     const onKeyDown = ({ key }: KeyboardEvent) => {
       if (key !== "Escape") return;

@@ -6,6 +6,7 @@ import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
 import Link from "@/components/Link";
 import LiveRefresh from "@/components/LiveRefresh";
+import ScreenTabs from "@/components/ScreenTabs";
 import StatusBadge, { describePostponed, postponedLabel } from "@/components/StatusBadge";
 import TicketForm from "@/components/TicketForm";
 import UpcomingDraw, { buildUpcomingFaq, upcomingValues, type UpcomingDrawInfo } from "@/components/UpcomingDraw";
@@ -47,6 +48,7 @@ import {
   isValidDate,
 } from "@/lib/time";
 import { dateCacheFloor, setCacheFloor } from "@/lib/cacheScope";
+import { screenTab } from "@/lib/screenTabs";
 
 export const revalidate = 86400;
 
@@ -153,6 +155,13 @@ const describeDraw = (draw: Draw, lottery: Lottery): string => {
   return `${opening} ${firstLine}${totals}`;
 };
 
+/** Tabs of this screen on phones. The first one holds every section the others do not name. */
+const TABS = [
+  screenTab("numbers", t("Numbers")),
+  screenTab("check", t("Check ticket"), ["check-heading"]),
+  screenTab("about", t("About"), ["summary-heading", "faq-heading"]),
+];
+
 const DrawPage = async ({ params }: DrawPageProps) => {
   const resolved = await resolve(params);
   if (!resolved) notFound();
@@ -180,6 +189,7 @@ const DrawPage = async ({ params }: DrawPageProps) => {
   const code = draw?.draw_code ?? upcoming?.expectedCode ?? "";
 
   return (
+    <ScreenTabs label={t("Parts of this page")} tabs={draw ? TABS : []}>
     <div className="wrap stack">
       {site.layout.weekStrip ? <WeekStrip today={today} selected={date} /> : null}
       <Breadcrumbs
@@ -200,7 +210,10 @@ const DrawPage = async ({ params }: DrawPageProps) => {
       </header>
       {draw ? (
         <>
-          <section className="panel" aria-label={t("Winning numbers")}>
+          <section className="panel" aria-labelledby="numbers-heading">
+            <h2 id="numbers-heading" className="visually-hidden">
+              {t("Winning numbers")}
+            </h2>
             <FirstPrize draw={draw} />
             <PrizeTiers draw={draw} layout={site.layout.tiers} />
           </section>
@@ -306,6 +319,7 @@ const DrawPage = async ({ params }: DrawPageProps) => {
       </nav>
       {isToday ? <LiveRefresh renderedDate={today} complete={complete} /> : null}
     </div>
+    </ScreenTabs>
   );
 };
 

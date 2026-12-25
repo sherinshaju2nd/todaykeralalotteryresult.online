@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Link from "@/components/Link";
+import ScreenTabs from "@/components/ScreenTabs";
 import ResultList from "@/components/ResultList";
 import { getPostponedDraw, getRecentSummaries, hasFirstPrize, type Draw } from "@/lib/draws";
 import { formatDate, formatMonth, formatWeekday } from "@/lib/i18n/format";
@@ -10,6 +11,7 @@ import { getExpectedDrawCode, getPreDraws, type DatedDraw } from "@/lib/schedule
 import { fillTemplate, lotteryPath, pageMetadata, site } from "@/lib/site";
 import { FIRST_MONTH, formatDrawTime, getISTDate, listMonths } from "@/lib/time";
 import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
+import { screenTab } from "@/lib/screenTabs";
 
 // Long default: getRecentSummaries (lib/draws.ts) lowers it to 20 s during the draw window, so
 // today's draw leaves "Upcoming" soon after its result is published.
@@ -55,6 +57,12 @@ const loadUpcoming = async (today: string, draws: Draw[]): Promise<UpcomingRow[]
   return rows.filter((row): row is UpcomingRow => row !== null);
 };
 
+/** Tabs of this screen on phones. The first one holds every section the others do not name. */
+const TABS = [
+  screenTab("latest", t("Latest")),
+  screenTab("months", t("By month"), ["months-heading"]),
+];
+
 const ResultsPage = async ({ params }: PageProps) => {
   setCacheFloor(CACHE_FLOOR.listing);
   await initLocale(params);
@@ -65,6 +73,7 @@ const ResultsPage = async ({ params }: PageProps) => {
   const results = draws.filter((draw) => !upcoming.some(({ lottery, date }) => lottery.code === draw.lottery_code && date === draw.draw_date));
   const months = listMonths(FIRST_MONTH, today.slice(0, 7));
   return (
+    <ScreenTabs label={t("Parts of this page")} tabs={TABS}>
     <div className="wrap stack">
       <Breadcrumbs items={[{ label: t(site.nav.results), path: "/results" }]} />
       <header className="page-head">
@@ -107,6 +116,7 @@ const ResultsPage = async ({ params }: PageProps) => {
         </ul>
       </section>
     </div>
+    </ScreenTabs>
   );
 };
 

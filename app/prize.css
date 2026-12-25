@@ -1,0 +1,104 @@
+/* ==========================================================================
+   The first prize as a 3D object: glass lottery balls that roll in
+   Arrival is CSS only. Leaning and the tap replay come from components/PrizeMotion.tsx,
+   which writes --rx / --ry (degrees) on the card.
+   ========================================================================== */
+
+.first[data-prize] {
+  container-type: inline-size;
+  transform: perspective(56rem) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc((var(--ry, 0) + var(--spin, 0)) * 1deg));
+  transform-style: preserve-3d;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.first[data-prize] .first-number {
+  margin: 0.55rem 0;
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.pn {
+  /* One character cell: the card's width shared by eight characters and a gap. */
+  --u: min(calc(100cqw / 8.9), 3.6rem);
+  display: flex;
+  align-items: center;
+}
+
+.pn-gap {
+  flex: none;
+  width: calc(var(--u) * 0.45);
+  overflow: hidden;
+  color: transparent;
+}
+
+.pn-c {
+  flex: none;
+}
+
+.first[data-prize] {
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 18px 28px -18px rgba(7, 50, 62, 0.6);
+}
+
+.pn {
+  --u: min(calc(100cqw / 8.95), 3.6rem);
+  gap: calc(var(--u) * 0.05);
+  padding-block: calc(var(--u) * 0.15) calc(var(--u) * 0.3);
+}
+
+/* A ball: the bright spot is the light, and it moves as the card leans. */
+.pn-c {
+  display: grid;
+  place-items: center;
+  width: var(--u);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at calc(34% - var(--ry, 0) * 1.4%) calc(27% + var(--rx, 0) * 1.4%),
+    #ffffff 0 8%,
+    #f6fcfd 20%,
+    #d3e9ed 56%,
+    #93c0c9 100%
+  );
+  color: #0e2a33;
+  font-size: calc(var(--u) * 0.56);
+  box-shadow:
+    inset calc(var(--u) * -0.06) calc(var(--u) * -0.1) calc(var(--u) * 0.2) rgba(12, 74, 91, 0.4),
+    0 calc(var(--u) * 0.2) calc(var(--u) * 0.22) calc(var(--u) * -0.12) rgba(7, 50, 62, 0.7);
+  animation: ball-in 0.95s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.pn-c[data-kind="letter"] {
+  background: radial-gradient(
+    circle at calc(34% - var(--ry, 0) * 1.4%) calc(27% + var(--rx, 0) * 1.4%),
+    #d9f6fb 0 7%,
+    #3fa0b8 22%,
+    #0c4a5b 62%,
+    #062a34 100%
+  );
+  color: #ffffff;
+}
+
+.pn-gap {
+  width: calc(var(--u) * 0.2);
+}
+
+@keyframes ball-in {
+  from {
+    transform: translateX(-28rem) rotate(-720deg);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  /* Give the balls the full width of the result card. */
+  .panel .first[data-prize] {
+    margin-inline: -0.5rem;
+    padding-inline: 0.6rem;
+  }
+}

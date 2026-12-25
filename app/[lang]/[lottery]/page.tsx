@@ -5,7 +5,8 @@ import Countdown from "@/components/Countdown";
 import { FirstPrize, PrizeTiers } from "@/components/DrawResult";
 import JsonLd from "@/components/JsonLd";
 import Link from "@/components/Link";
-import ResultList from "@/components/ResultList";
+import LotteryGuide, { GUIDE_TABS, buildLotteryFaq, nextWeeklyDate, type GuideProps } from "@/components/LotteryGuide";
+import ScreenTabs from "@/components/ScreenTabs";
 import TicketForm from "@/components/TicketForm";
 import { FullResultLink } from "@/components/home/blocks";
 import { getLatestDrawForLottery, getLotteryHistory } from "@/lib/draws";
@@ -14,7 +15,7 @@ import { LOCALES } from "@/lib/i18n/config";
 import { initLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/t";
 import { ALL_LOTTERIES } from "@/lib/lotteries";
-import { getDayDraw, getUpcomingBumpers } from "@/lib/schedule";
+import { getDayDraw, getExpectedDrawCode, getUpcomingBumpers } from "@/lib/schedule";
 import { fillTemplate, lotteryFromSegment, lotteryPath, pageMetadata, site, webPageSchema } from "@/lib/site";
 import { DRAW_START_MINUTES, formatDrawTime, getISTDate } from "@/lib/time";
 
@@ -46,11 +47,12 @@ const LotteryPage = async ({ params }: LotteryPageProps) => {
   if (!lottery) notFound();
 
   const today = getISTDate();
-  const [latest, history, todayDraw, upcomingBumpers] = await Promise.all([
+  const [latest, history, todayDraw, upcomingBumpers, nextCode] = await Promise.all([
     getLatestDrawForLottery(lottery.code),
     getLotteryHistory(lottery.code, 40),
     getDayDraw(today),
     getUpcomingBumpers(today),
+    getExpectedDrawCode(lottery),
   ]);
   // The next draw that already has its own page: today's (until its result is in) or an announced bumper.
   const drawnToday = todayDraw.lottery.code === lottery.code && latest?.draw_date !== today;
@@ -60,8 +62,18 @@ const LotteryPage = async ({ params }: LotteryPageProps) => {
   const earlier = history.filter(({ draw_date }) => draw_date !== latest?.draw_date);
   const name = lottery.name;
   const title = fillTemplate(site.seo.lotteryTitle, { lottery: name });
+  const guide: GuideProps = {
+    lottery,
+    latest,
+    earlier,
+    nextCode,
+    nextDate: lottery.isBumper
+      ? (upcomingBumpers.find((bumper) => bumper.lottery.code === lottery.code)?.date ?? null)
+      : nextWeeklyDate(today, lottery.day, latest?.draw_date === today),
+  };
 
   return (
+    <ScreenTabs label={t("Parts of this page")} tabs={GUIDE_TABS}>
     <div className="wrap stack">
       <Breadcrumbs
         items={[
@@ -134,19 +146,30 @@ const LotteryPage = async ({ params }: LotteryPageProps) => {
         <h2 id="check-heading">{t("Check a {lottery} ticket", { lottery: name })}</h2>
         <TicketForm />
       </section>
-      <section aria-labelledby="history-heading">
-        <h2 id="history-heading">{t("Earlier {lottery} draws", { lottery: name })}</h2>
-        <ResultList draws={earlier} emptyText={t("No earlier draws to show yet.")} />
-      </section>
+      <LotteryGuide {...guide} />
       <JsonLd
-        data={webPageSchema({
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            ...webPageSchema({
           path: lotteryPath(lottery.code),
           title,
           description: fillTemplate(site.seo.lotteryDescription, { lottery: name }),
           date: latest?.draw_date,
-        })}
+        })["@graph"],
+            {
+              "@type": "FAQPage",
+              mainEntity: buildLotteryFaq(guide).map(({ q, a }) => ({
+                "@type": "Question",
+                name: q,
+                acceptedAnswer: { "@type": "Answer", text: a },
+              })),
+            },
+          ],
+        }}
       />
     </div>
+    </ScreenTabs>
   );
 };
 

@@ -1,3 +1,4 @@
+import InstallButton from "./InstallButton";
 import Logo from "./Logo";
 import MenuButton from "./MenuButton";
 import NavLink from "./NavLink";
@@ -41,6 +42,7 @@ const Header = () => (
               {t(label)}
             </NavLink>
           ))}
+          <InstallButton label={t("Install as an app")} />
         </nav>
         <div className="header-tools">
           <MenuButton controls={NAV_ID} labels={{ open: t("Menu"), close: t("Close menu") }} />

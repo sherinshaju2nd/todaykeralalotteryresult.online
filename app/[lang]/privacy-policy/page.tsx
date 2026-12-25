@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import InfoPage from "@/components/InfoPage";
 import { initLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/t";
-import { CONTACT_EMAIL, LEGAL_UPDATED, OPERATOR, pageMetadata, site } from "@/lib/site";
+import { CONTACT_EMAIL, OPERATOR, pageMetadata, site } from "@/lib/site";
 import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
 
 interface PageProps {
@@ -22,7 +22,7 @@ const PrivacyPage = async ({ params }: PageProps) => {
   <InfoPage
     title="Privacy policy"
     path="/privacy-policy"
-    updated={LEGAL_UPDATED}
+    updated="2026-12-24"
     numbered
     sections={[
       {
@@ -41,6 +41,7 @@ const PrivacyPage = async ({ params }: PageProps) => {
         list: [
           "Data collected automatically: your IP address, browser and device type, the page you asked for and when. Our hosting provider records this in standard server logs.",
           "Ticket numbers you check: when you type a number into the ticket check, it goes to our server to be compared with the published results. It is never stored with your name or an account, as the Service has no accounts.",
+          "Camera ticket check: if you choose to, you can check a ticket with your camera or a photo. The picture is read inside your browser and is never uploaded to us or stored. Only the number you confirm is sent to our server.",
           "What you send us: when you email us, your email address and the contents of your message.",
         ],
         after: [

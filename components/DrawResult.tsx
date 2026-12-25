@@ -1,4 +1,5 @@
 import NumberFinder from "./NumberFinder";
+import PrizeNumber from "./PrizeNumber";
 import ShareButton from "./ShareButton";
 import { hasFirstPrize, type Draw } from "@/lib/draws";
 import { t, tCount } from "@/lib/i18n/t";
@@ -18,12 +19,14 @@ export const FirstPrize = ({ draw }: { draw: Draw }) => {
   }
   const place = titleCase(draw.first.location);
   return (
-    <div className="first">
+    <div className="first" data-prize="balls">
       <p className="first-label">
         {t("1st Prize")}
         {tier.amount ? <span className="first-amount"> {tier.amount}</span> : null}
       </p>
-      <p className="first-number">{draw.first.ticket}</p>
+      <p className="first-number">
+        <PrizeNumber ticket={draw.first.ticket ?? ""} />
+      </p>
       {place ? <p className="first-place">{t("Sold at {place}", { place })}</p> : null}
     </div>
   );

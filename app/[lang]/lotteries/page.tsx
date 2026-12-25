@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
+import ScreenTabs from "@/components/ScreenTabs";
 import Link from "@/components/Link";
 import { formatDate, formatWeekday } from "@/lib/i18n/format";
 import { initLocale } from "@/lib/i18n/locale";
@@ -12,6 +13,7 @@ import { lotteryPath, pageMetadata, site, webPageSchema } from "@/lib/site";
 import { DRAW_START_MINUTES, formatDrawTime, getISTDate } from "@/lib/time";
 import type { FaqItem } from "@/sites/config";
 import { CACHE_FLOOR, setCacheFloor } from "@/lib/cacheScope";
+import { screenTab } from "@/lib/screenTabs";
 
 const PATH = "/lotteries";
 
@@ -101,6 +103,12 @@ interface DrawMark {
   startMinutes: number;
 }
 
+/** Tabs of this screen on phones. The first one holds every section the others do not name. */
+const TABS = [
+  screenTab("weekly", t("Weekly lotteries")),
+  screenTab("questions", t("Questions"), ["faq-heading"]),
+];
+
 /**
  * The seven weekly lotteries only (bumpers have their own page, /bumper). The lotteries drawn
  * today and tomorrow are highlighted and link straight to that draw's page.
@@ -121,6 +129,7 @@ const LotteriesPage = async ({ params }: PageProps) => {
       ]),
   );
   return (
+    <ScreenTabs label={t("Parts of this page")} tabs={TABS}>
     <div className="wrap stack">
       <Breadcrumbs items={[{ label: t(site.nav.lotteries), path: PATH }]} />
       <header className="page-head">
@@ -191,6 +200,7 @@ const LotteriesPage = async ({ params }: PageProps) => {
         }}
       />
     </div>
+    </ScreenTabs>
   );
 };
 

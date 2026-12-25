@@ -24,8 +24,6 @@ export interface SiteConfig {
     weekStrip: boolean;
     /** Standing list of lotteries beside the page. */
     sidebar: boolean;
-    /** Fixed navigation bar at the bottom on phones. */
-    bottomNav: boolean;
     /** "Not the official site" line above the header. */
     notice: boolean;
   };
@@ -84,7 +82,7 @@ export const site: SiteConfig = {
   tagline: "Today's draw, followed from 3 PM",
   slugSuffix: "-today",
   colors: { brand: "#0C4A5B", brandDark: "#07323E", accent: "#E5484D", paper: "#E6F3F5", ink: "#0E2A33" },
-  layout: { tiers: "blocks", weekStrip: true, sidebar: false, bottomNav: false, notice: false },
+  layout: { tiers: "blocks", weekStrip: true, sidebar: false, notice: false },
   monogram: "3",
   seo: {
     homeTitle: "LIVE Today Kerala Lottery Result 3 PM – Result Number",

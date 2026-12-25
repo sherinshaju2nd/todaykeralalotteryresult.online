@@ -1,3 +1,4 @@
+import ScanButton from "./ScanButton";
 import { getLocale } from "@/lib/i18n/locale";
 import { localizePath } from "@/lib/i18n/paths";
 import { t } from "@/lib/i18n/t";
@@ -25,6 +26,7 @@ const TicketForm = ({ defaultValue = "", label }: { defaultValue?: string; label
       </button>
     </div>
     <p className="ticket-form-hint">{t("Enter the series letters with six digits, or only the final four digits.")}</p>
+    <ScanButton className="scan-link" label="Scan with camera" />
   </form>
 );
 
